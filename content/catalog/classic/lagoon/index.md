@@ -7,10 +7,10 @@ article: "155364456"
 color_name: "Бирюзовый"
 color_hex: "#3FB8AF"
 price: 5200
-status: "в наличии"
+status: ""           # в наличии | под заказ | снята с продажи
 fit: "свободный, прямой силуэт"
 fabric_id: "muslin"           # mixed | cotton | muslin → data/fabrics.yaml
-sizes: ["56", "60", "62", "64"]
+sizes: []
 badge: ""
 description: "Лёгкая рубашка бирюзового цвета из двухслойного муслина: воздушная, не липнет к телу и не требует глажки."
 details:

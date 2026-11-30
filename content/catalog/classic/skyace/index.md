@@ -7,10 +7,10 @@ article: "216983997"
 color_name: "Голубой лёд"
 color_hex: "#CFE9F2"
 price: 5200
-status: "в наличии"
+status: ""           # в наличии | под заказ | снята с продажи
 fit: "свободный, прямой силуэт"
 fabric_id: "muslin"           # mixed | cotton | muslin → data/fabrics.yaml
-sizes: ["54", "60", "62", "66", "68", "70"]
+sizes: []
 badge: ""
 description: "Воздушная рубашка оттенка «голубой лёд» из двухслойного муслина: прохладная, лёгкая и без глажки."
 details:

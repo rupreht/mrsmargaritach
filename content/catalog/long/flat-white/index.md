@@ -7,7 +7,7 @@ article: "235878170"
 color_name: "Молочный"
 color_hex: "#F4EBDC"
 price: 5600
-status: "нет в наличии"
+status: ""           # в наличии | под заказ | снята с продажи
 fabric_id: "cotton"           # mixed | cotton | muslin → data/fabrics.yaml
 fit: "свободный, oversize-крой"
 sizes: []
