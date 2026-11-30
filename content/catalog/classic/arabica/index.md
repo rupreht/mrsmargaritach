@@ -7,10 +7,10 @@ article: "176633211"
 color_name: "Латте"
 color_hex: "#D4B79B"
 price: 5200
-status: "в наличии"
+status: ""           # в наличии | под заказ | снята с продажи
 fit: "свободный, прямой силуэт"
 fabric_id: "muslin"           # mixed | cotton | muslin → data/fabrics.yaml
-sizes: ["58", "60", "62", "64", "66"]
+sizes: []
 badge: ""
 description: "Лёгкая рубашка цвета латте из двухслойного муслина: воздушная, дышащая и совсем не требует глажки."
 details:

@@ -7,10 +7,10 @@ article: "144962381"
 color_name: "Глубокий чёрный"
 color_hex: "#17171A"
 price: 5200
-status: "в наличии"
+status: ""           # в наличии | под заказ | снята с продажи
 fit: "свободный, прямой силуэт"
 fabric_id: "muslin"           # mixed | cotton | muslin → data/fabrics.yaml
-sizes: ["56", "58", "62", "64"]
+sizes: []
 badge: ""
 description: "Лёгкая рубашка глубокого чёрного цвета из двухслойного муслина — сдержанная база, которая не требует глажки."
 details:
