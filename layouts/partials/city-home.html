@@ -1,142 +1,56 @@
 {{- /* Лендинг городского мини-сайта (поддомен <code>.stilgrad.ru).
        Контекст — главная страница городской сборки. Факты берутся из
-       data/cities.yaml по site.Params.cityCode. */ -}}
+       data/cities.yaml по site.Params.cityCode.
+
+       Структура и контейнеры совпадают с главной основного сайта
+       (layouts/index.html): общие блоки рендерит partials/home-sections.html,
+       отличаются только hero, вступительный текст города, факты доставки
+       и заготовка сообщения. */ -}}
 {{- $city := partial "city-data.html" . -}}
 {{- $hero := .Params.hero | default dict -}}
 
-<section class="hero" id="hero">
-  <div class="container hero__inner">
-    <div class="hero__content">
-      <p class="hero__eyebrow">{{ $hero.eyebrow | default site.Params.brand }}</p>
-      <h1 class="hero__title">{{ $hero.title | default .Title }}</h1>
-      <p class="hero__subtitle">{{ $hero.subtitle }}</p>
-      <div class="hero__actions">
-        <a class="btn btn--primary" href="#contacts">{{ $hero.cta_label | default "Написать мне" }}</a>
-        <a class="btn btn--ghost" href="{{ "/delivery/" | relURL }}">Доставка и примерка</a>
-      </div>
-    </div>
-    <div class="hero__media">
-      {{- with partial "lcp-image.html" . }}
-      {{ partial "responsive-img.html" (dict "img" .img "sizes" .sizes "alt" .alt "class" "hero__image" "eager" true) }}
-      {{- else }}
-      <div class="hero__placeholder" aria-hidden="true"></div>
-      {{- end }}
-    </div>
-  </div>
-</section>
-
-{{- with .Content }}
-<section class="section section--tight">
-  <div class="container container--narrow prose">{{ . }}</div>
-</section>
-{{- end }}
-
-{{- with $city }}
-{{- /* Примерка и оплата: факты из договора с СДЭК (см. data/cities.yaml). */ -}}
-<section class="section" id="fitting">
-  <div class="container container--narrow">
-    <h2 class="section__title">Примерка {{ .name_in }}</h2>
-    <p class="section__note">{{ .fitting_note }}</p>
-    <ul class="delivery-brief">
-      <li class="delivery-brief__item">
-        <h3 class="delivery-brief__title">Доставка {{ .name_to }}</h3>
-        <p class="delivery-brief__text">{{ .delivery_days }}. Стоимость — {{ .delivery_cost }}.</p>
-      </li>
-      <li class="delivery-brief__item">
-        <h3 class="delivery-brief__title">Частичный выкуп</h3>
-        <p class="delivery-brief__text">Заказывайте два размера или цвета — при получении забираете только то, что подошло, остальное возвращаете в пункте выдачи.</p>
-      </li>
-      <li class="delivery-brief__item">
-        <h3 class="delivery-brief__title">Оплата</h3>
-        <p class="delivery-brief__text">Наложенный платёж при получении или онлайн — как удобнее. Чек приходит на каждый платёж.</p>
-      </li>
-    </ul>
-  </div>
-</section>
-
-{{- with .pickup_points }}
-<section class="section section--tight" id="pickup">
-  <div class="container container--narrow">
-    <h2 class="section__title">Где получить</h2>
-    <ul class="delivery-brief">
-      {{- range . }}
-      <li class="delivery-brief__item">
-        <h3 class="delivery-brief__title">{{ .name }}</h3>
-        {{- with .address }}<p class="delivery-brief__text">{{ . }}</p>{{ end }}
-        {{- with .hours }}<p class="delivery-brief__text">Режим работы: {{ . }}</p>{{ end }}
-      </li>
-      {{- end }}
-    </ul>
-  </div>
-</section>
-{{- end }}
-
-{{- with .featured }}
-<section class="section" id="models">
-  <div class="container">
-    <div class="section__head">
-      <h2 class="section__title">Модели</h2>
-      <a class="section__link" href="{{ "/catalog/" | relURL }}">Весь каталог</a>
-    </div>
-    <div class="card-grid">
-      {{- range . }}
-        {{- /* Карточку берём из настоящей страницы каталога по collection+slug:
-               content/catalog смонтирован в городскую сборку (scripts/build.sh),
-               поэтому доступны обложка и все поля модели. */ -}}
-        {{- $model := site.GetPage (printf "/catalog/%s/%s" .collection .slug) }}
-        {{- with $model }}
-        {{ partial "model-card.html" . }}
-        {{- else }}
-        {{- /* Фолбэк: карточка модели не найдена — цветной плейсхолдер. */ -}}
-        {{- $modelURL := printf "catalog/%s/%s/" .collection .slug | relURL }}
-        <article class="card-model">
-          <a class="card-model__media" href="{{ $modelURL }}">
-            <span class="card-model__swatch" style="background-color: {{ .color_hex | default "#DED3C4" }}" aria-hidden="true"></span>
-            <span class="visually-hidden">{{ .title }}</span>
-          </a>
-          <div class="card-model__body">
-            <h3 class="card-model__title"><a href="{{ $modelURL }}">{{ .title }}</a></h3>
-            <p class="card-model__price">{{ lang.FormatNumber 0 .price }} ₽</p>
-            <a class="btn btn--secondary btn--s card-model__cta" href="{{ $modelURL }}">Смотреть модель</a>
-          </div>
-        </article>
-        {{- end }}
-      {{- end }}
-    </div>
-    <p class="section__note">Размеры 50–72, свободный крой. Полное описание, ткани и размерная сетка — в карточках каталога.</p>
-  </div>
-</section>
-{{- end }}
-
-<section class="section section--steps" id="steps">
-  <div class="container">
-    <h2 class="section__title">Как заказать</h2>
-    <ol class="steps">
-      <li class="steps__item">
-        <span class="steps__num" aria-hidden="true">1</span>
-        <h3 class="steps__title">Напишите мне</h3>
-        <p class="steps__text">Расскажите про размер и цвет. Можно просто прислать мерки — подскажу по опыту.</p>
-      </li>
-      <li class="steps__item">
-        <span class="steps__num" aria-hidden="true">2</span>
-        <h3 class="steps__title">Отшиваю и отправляю</h3>
-        <p class="steps__text">Отправляю СДЭК {{ .name_to }}. Трек-номер присылаю в переписке.</p>
-      </li>
-      <li class="steps__item">
-        <span class="steps__num" aria-hidden="true">3</span>
-        <h3 class="steps__title">Меряете в ПВЗ</h3>
-        <p class="steps__text">Вскрываете посылку, примеряете и забираете только подошедшее. Наложенный платёж — по факту.</p>
-      </li>
-    </ol>
-  </div>
-</section>
-
-{{ partial "reviews.html" . }}
-
-{{ partial "cta.html" (dict
-  "id" "contacts"
-  "title" "Подобрать размер для Вас"
-  "text" "Напишите в удобном канале — помогу с размером, тканью и сроком доставки."
-  "prefill" .prefill
+{{ partial "home-hero.html" (dict
+  "Page" .
+  "hero" $hero
+  "fallbackEyebrow" site.Params.brand
+  "fallbackTitle" .Title
 ) }}
-{{- end }}
+
+{{- $models := where site.RegularPages "Section" "catalog" -}}
+{{- $delivery := slice -}}
+{{- $prefill := "" -}}
+{{- with $city -}}
+  {{- $prefill = .prefill -}}
+  {{- /* Подборка featured задаёт порядок карточек, остальные модели добираются
+         до шести — как на главной основного сайта. */ -}}
+  {{- with .featured -}}
+    {{- $ordered := slice -}}
+    {{- range . -}}
+      {{- with site.GetPage (printf "/catalog/%s/%s" .collection .slug) -}}
+        {{- $ordered = $ordered | append . -}}
+      {{- end -}}
+    {{- end -}}
+    {{- range $models -}}
+      {{- if not (in $ordered .) -}}
+        {{- $ordered = $ordered | append . -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $models = $ordered -}}
+  {{- end -}}
+  {{- $delivery = slice
+    (dict "title" (printf "Доставка %s" .name_to) "text" (printf "%s. Стоимость — %s." .delivery_days .delivery_cost))
+    (dict "title" "Примерка и частичный выкуп" "text" .fitting_note)
+    (dict "title" "Оплата" "text" "Наложенный платёж при получении или онлайн — как удобнее. Чек приходит на каждый платёж.")
+  -}}
+{{- end -}}
+
+{{ partial "home-sections.html" (dict
+  "Page" .
+  "home" hugo.Data.home
+  "models" $models
+  "delivery" $delivery
+  "steps" hugo.Data.steps
+  "city" $city
+  "intro" .Content
+  "prefill" $prefill
+) }}

@@ -117,8 +117,17 @@
 
 .card-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  /* minmax(0, 1fr), а не голый 1fr: иначе min-content карточки (длинный
+     заголовок, изображение) может распереть трек шире контейнера и дать
+     горизонтальный скролл на узких экранах. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
+}
+
+/* Grid-элемент по умолчанию имеет min-width: auto — разрешаем ему сжиматься
+   до ширины трека. */
+.card-grid > * {
+  min-width: 0;
 }
 
 .card-grid__item[hidden] {

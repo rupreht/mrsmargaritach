@@ -13,6 +13,13 @@ tasks:
     desc: "локальный сервер"
     cmd: hugo server --minify --gc --environment production
 
+  run:city:
+    desc: "локальный городской сайт (CITY=ekb PORT=1314; по умолчанию moscow:1313)"
+    env:
+      CITY: '{{ .CITY | default "moscow" }}'
+      PORT: '{{ .PORT | default "1313" }}'
+    cmd: bash scripts/run-city.sh
+
   build:
     desc: "локальная сборка"
     cmd: hugo --minify --gc

@@ -1,0 +1,33 @@
+{{- /* Первый экран главной: один шаблон для основного сайта и городских лендингов.
+       Параметры (dict):
+         Page            — текущая главная страница (для LCP-картинки);
+         hero            — .Params.hero из front matter;
+         fallbackEyebrow — надзаголовок, если в hero.eyebrow пусто (город — бренд);
+         fallbackTitle   — заголовок, если в hero.title пусто (город — .Title).
+       Городские данные (eyebrow/title/subtitle/cta_anchor/image) подставляются
+       из city-content/<code>/_index.md, поэтому разметка и стили совпадают с
+       основной главной. */ -}}
+{{- $page := .Page -}}
+{{- $hero := .hero | default dict -}}
+<section class="hero" id="hero">
+  <div class="container hero__inner">
+    <div class="hero__content">
+      {{- $eyebrow := $hero.eyebrow | default .fallbackEyebrow -}}
+      {{- with $eyebrow }}<p class="hero__eyebrow">{{ . }}</p>{{ end }}
+      <h1 class="hero__title">{{ $hero.title | default .fallbackTitle }}</h1>
+      <p class="hero__subtitle">{{ $hero.subtitle }}</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="{{ printf "/#%s" ($hero.cta_anchor | default "contacts") | relURL }}">{{ $hero.cta_label | default "Написать мне" }}</a>
+        <a class="btn btn--ghost" href="{{ "/catalog/" | relURL }}">Смотреть модели</a>
+      </div>
+    </div>
+    <div class="hero__media">
+      {{- /* LCP-картинка (hero) — eager + preload в <head>; sizes берём из lcp-image.html. */ -}}
+      {{- with partial "lcp-image.html" $page }}
+      {{ partial "responsive-img.html" (dict "img" .img "sizes" .sizes "alt" .alt "class" "hero__image" "eager" true) }}
+      {{- else }}
+      <div class="hero__placeholder" aria-hidden="true"></div>
+      {{- end }}
+    </div>
+  </div>
+</section>
