@@ -29,9 +29,17 @@ bash scripts/build.sh dist   # основной сайт + городские п
 hugo --minify --gc --environment production
 python3 scripts/check_og.py public   # проверка OG-разметки после сборки
 
-# городской мини-сайт локально
-hugo server --config hugo.toml,city-config/moscow.toml --contentDir city-content/moscow
+# городской мини-сайт локально (каталог + данные + шаблоны монтируются так же,
+# как в scripts/build.sh, поэтому на превью есть модели, стили и live-reload)
+bash scripts/run-city.sh moscow        # http://localhost:1313
+bash scripts/run-city.sh ekb --port 1314
+task run:city CITY=ekb PORT=1314       # то же через Taskfile
 ```
+
+Коды городов — имена файлов в `city-config/` (они же каталоги `city-content/`):
+`chel`, `ekb`, `kazan`, `krd`, `krsk`, `moscow`, `nn`, `nsk`, `omsk`, `perm`,
+`rostov`, `samara`, `spb`, `ufa`, `vlg`, `voronezh`. Справка по флагам —
+`bash scripts/run-city.sh --help`.
 
 Собранный сайт появляется в `public/` (каталог в `.gitignore`).
 
@@ -157,6 +165,7 @@ docker/check.sh                проверки в контейнере по ш�
 .htmlvalidate.json             правила html-validate
 scripts/check_og.py            валидатор OG-разметки в собранном public/
 scripts/build.sh               мультисборка: основной сайт + городские поддомены
+scripts/run-city.sh            локальный городской сайт с live-reload (hugo server)
 scripts/deploy.sh              раскладка релиза по виртуальным хостам (www-симлинки)
 scripts/list_domains.py        домены из alias.stilgrad.md (--column main — канонические)
 scripts/sync_city_domains.py   сверка data/cities.yaml с alias.stilgrad.md

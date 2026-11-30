@@ -25,6 +25,7 @@ disableKinds = ["taxonomy", "term", "rss"]
   ogrnip = "317665800159760"
   phone = "+7 (912) 226-50-77"
   phoneRaw = "+79122265077"
+  email = "stilgrad@gmail.com"
   city = "Екатеринбург"
   priceCurrency = "RUB"
 
