@@ -58,11 +58,15 @@ disableKinds = ["taxonomy", "term", "rss"]
   metrikaId = "114730476"
 
   # Глобальный оверрайд OG-превью (он же Organization.logo). Путь в static/ или assets/.
-  # Пусто — превью берётся со страницы: og_image → images[0] → ogImageDefault → hero.image.
+  # Пусто — превью берётся со страницы: og_image → ogImageDefault → images[0] → hero.image.
   ogImage = ""
-  # Общее OG-превью 1200×630 для страниц без своих фото: static/og/og-cover.jpg.
-  # Файла пока нет — используется hero главной; положите файл, и он подхватится сам.
+  # Общее OG-превью 1200×630 JPG (static/og/og-cover.jpg) для страниц без собственного
+  # og_image: главная, текстовые страницы и карточки моделей (у них обложка портретная
+  # в WebP — соцсети её не показывают). Файл — копия hero главной.
   ogImageDefault = "og/og-cover.jpg"
+  # Описание общего превью: картинка одна на все страницы, поэтому alt не берётся
+  # из заголовка страницы. Пусто — используется заголовок страницы.
+  ogImageDefaultAlt = "Маргарита Чистова и рубашки"
 
 [markup]
   [markup.goldmark.renderer]

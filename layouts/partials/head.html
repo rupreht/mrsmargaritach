@@ -30,7 +30,7 @@ site.Params.brand) -}}
   <meta property="og:type" content="{{ if $isModel }}product{{ else }}website{{ end }}">
   <meta property="og:url" content="{{ $canonical }}">
   <meta property="og:locale" content="ru_RU">
-  {{- $og := partial "og-image.html" . -}}
+  {{- $og := partial "og-image.html" (dict "page" . "canonical" $canonical) -}}
   {{- with $og.url }}
   <meta property="og:image" content="{{ . }}">
   {{- with $og.type }}

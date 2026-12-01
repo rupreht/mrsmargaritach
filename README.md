@@ -240,7 +240,7 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 
 
 
-`og:image` выводится на каждой странице: у карточки модели — `images[0].src`, у главной — `hero.image` из `content/_index.md`. Остальные страницы берут общий файл, если он есть: положите `static/og/og-cover.jpg` размером 1200×630 — он подхватится автоматически (параметр `ogImageDefault` в `hugo.toml`). Глобальный оверрайд — `params.ogImage` (он же `Organization.logo`), точечный — поле `og_image` во front matter страницы или модели.
+`og:image` выводится на каждой странице и разрешается партиалом `layouts/partials/og-image.html` по порядку: `og_image` во front matter страницы → общий файл `static/og/og-cover.jpg` (1200×630 JPG, параметр `ogImageDefault` в `hugo.toml`) → `images[0].src` карточки модели → `hero.image` главной. Общий файл идёт раньше обложек моделей намеренно: обложки портретные (3:4) и в WebP, а соцсети показывают только горизонтальное JPG/PNG-превью. Адрес файла из `static/` строится на хосте `canonical`, поэтому у карточек в городах `og:image` указывает на основной домен вместе с `og:url`. Глобальный оверрайд — `params.ogImage` (он же `Organization.logo`), `alt` общего превью — `params.ogImageDefaultAlt`.
 
 Проверка: `python3 scripts/check_og.py public` — запускается в CI после сборки и падает, если `og:image` нет, URL относительный, файл не найден или размеры не совпадают.
 
@@ -258,7 +258,7 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 | Telegram, MAX, Wildberries, e-mail | `data/contacts.yaml` | 🟡 e-mail и Wildberries заполнены; Telegram и MAX пусты (`todo: true`) |
 | Обмеры 50–72 | `data/sizes.yaml` | ✅ заполнены все размеры 50–72 (12 строк, полуобхват); строка 72 — расчётная |
 | Фото съёмки | `content/**/`, `static/images/` | 🟡 59 фото у 7 моделей (cover + галереи); `static/images/` не используется; финал съёмки (M3) подтвердить |
-| OG-превью 1200×630 | `static/og/og-cover.jpg` | ⛔ файла нет — пока используется `photo/hero.jpg` |
+| OG-превью 1200×630 | `static/og/og-cover.jpg` | ✅ есть (копия `assets/photo/hero.jpg`, 1200×630 JPEG); `check_og.py --strict` — 0 предупреждений |
 | Юридические тексты | `content/offer`, `content/privacy`, `content/delivery` | 🟡 политика — редакция от 24.11.2026; оферта — черновик до проверки юристом (L-04); доставка — готова |
 | Городские факты: ПВЗ, сроки, отзывы | `data/cities.yaml` | ⛔ все 16 городов `ready: false`, `pickup_points` пусты |
 | DNS поддоменов и wildcard TLS | панель NetAngels | ⛔ вне кода: wildcard `*.stilgrad.ru` — 16 канонических хостов, 24 алиаса и CDN-хост `cdn.stilgrad.ru` |
