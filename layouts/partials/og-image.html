@@ -1,15 +1,17 @@
 {{- /* Кандидат OG-изображения: URL, тип, размеры, alt.
        CDN-медиа (cdn.<domain>) не проверяется в scripts/check_og.py:
-       файл лежит на CDN, а не в сборке, и это отдельный хост. */ -}}
+       файл лежит на CDN, а не в сборке, и это отдельный хост.
        Кандидаты перебираются по порядку, побеждает первый найденный файл:
          1. site.Params.ogImage — глобальный оверрайд (он же Organization.logo);
          2. og_image во front matter страницы;
-         3. images[0] карточки модели;
-         4. site.Params.ogImageDefault — общий файл 1200×630 (static/og/og-cover.jpg);
+         3. site.Params.ogImageDefault — общее превью 1200×630 JPG (static/og/og-cover.jpg);
+         4. images[0] карточки модели — обложка портретная и в WebP, такое превью
+            соцсети не показывают, поэтому она идёт после общего файла;
          5. hero.image страницы (главная);
          6. hero.image главной — для остальных страниц.
        Путь ищется среди ресурсов страницы, затем assets/, затем static/. */ -}}
-{{- $page := . -}}
+{{- $page := .page -}}
+{{- $canonical := .canonical -}}
 {{- $alt := $page.Title -}}
 {{- $candidates := slice -}}
 
@@ -19,6 +21,9 @@
 {{- with $page.Params.og_image -}}
   {{- $candidates = $candidates | append (dict "src" . "alt" $page.Title) -}}
 {{- end -}}
+{{- with site.Params.ogImageDefault -}}
+  {{- $candidates = $candidates | append (dict "src" . "alt" (site.Params.ogImageDefaultAlt | default $page.Title)) -}}
+{{- end -}}
 {{- with $page.Params.images -}}
   {{- with index . 0 -}}
     {{- $first := . -}}
@@ -26,9 +31,6 @@
       {{- $candidates = $candidates | append (dict "src" . "alt" ($first.alt | default $page.Title)) -}}
     {{- end -}}
   {{- end -}}
-{{- end -}}
-{{- with site.Params.ogImageDefault -}}
-  {{- $candidates = $candidates | append (dict "src" . "alt" $page.Title) -}}
 {{- end -}}
 {{- $hero := $page.Params.hero | default dict -}}
 {{- with $hero.image -}}
@@ -64,7 +66,11 @@
         {{- $height = .Height -}}
       {{- end -}}
       {{- if and (not $url) (fileExists (printf "static/%s" $src)) -}}
-        {{- $url = $src | absURL -}}
+        {{- /* Файл из static/ есть на каждом хосте, поэтому берём хост каноникала:
+               у карточек моделей на городских поддоменах он указывает на основной
+               домен, и og:image не расходится с og:url (check_og.py). */ -}}
+        {{- $canonicalURL := urls.Parse ($canonical | default site.BaseURL) -}}
+        {{- $url = printf "%s://%s/%s" $canonicalURL.Scheme $canonicalURL.Host (strings.TrimPrefix "/" $src) -}}
         {{- $ext := lower (path.Ext $src) -}}
         {{- $type = index $mimeTypes $ext | default "" -}}
         {{- if $type -}}
