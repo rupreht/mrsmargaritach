@@ -172,7 +172,12 @@
   margin-bottom: var(--space-3);
 }
 
+/* Размер задаём отдельно от глобального `h1` (2.25…4rem): с 768 px герой —
+   две колонки, и заголовок живёт в половине контейнера (~530 px). Глобальный
+   clamp считает vw от всего окна, поэтому длинные городские заголовки
+   («… — в Екатеринбурге») распирали колонку и вырастали в 4 строки. */
 .hero__title {
+  font-size: clamp(2rem, 4vw, 3.5rem);
   margin-bottom: var(--space-4);
 }
 
@@ -191,20 +196,19 @@
 
 .hero__placeholder {
   width: 100%;
-  aspect-ratio: 4 / 5;
-  max-height: 62vh;
+  aspect-ratio: 16 / 9;
   border-radius: var(--radius-card);
   background: linear-gradient(150deg, var(--c-accent-2) 0%, var(--c-border) 65%, var(--c-bg) 100%);
 }
 
+/* Фото первого экрана — горизонтальное (1200×630): показываем целиком,
+   пропорции берём из атрибутов width/height, которые выводит Hugo.
+   На широком экране кадр растягивается по высоте ряда — см. медиа-запрос ниже. */
 .hero__image {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  max-height: 62vh;
+  height: auto;
   border-radius: var(--radius-card);
-  object-fit: cover;
-  object-position: top;
 }
 
 // Преимущества
@@ -1088,7 +1092,7 @@
   }
 
   .hero__inner {
-    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
   }
 
@@ -1146,6 +1150,23 @@
 
   .site-footer__grid {
     grid-template-columns: 1.2fr 0.8fr 0.8fr 1fr;
+  }
+}
+
+/* Фото первого экрана на десктопе: колонка кадра ниже текстовой на ~30 px,
+   поэтому по центру оставались полосы фона. Растягиваем колонку по высоте ряда
+   и заполняем её кадром: cover обрезает по бокам ~10% (1.72 против 1.905),
+   сюжет и вешалки остаются в кадре. Раньше порога — узкие экраны, где cover
+   обрезал бы до 40–57% ширины, — фото выводится целиком в своих пропорциях. */
+@media (min-width: 1200px) {
+  .hero__media {
+    align-self: stretch;
+  }
+
+  .hero__image {
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
   }
 }
 

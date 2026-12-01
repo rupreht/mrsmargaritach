@@ -21,7 +21,7 @@ hero:
   subtitle: "Размеры 50–72. Свободный крой, качественные ткани и аккуратный пошив."
   cta_label: "Написать мне"
   cta_anchor: "contacts"
-  image: "photo/hero.webp"
+  image: "photo/hero.jpg"
   image_alt: "Маргарита Чистова и рубашки"
 ---
 

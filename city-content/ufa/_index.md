@@ -11,7 +11,7 @@ hero:
   subtitle: "Размеры 50–72. Примерка при получении в ПВЗ СДЭК, частичный выкуп и наложенный платёж."
   cta_label: "Написать мне"
   cta_anchor: "contacts"
-  image: "photo/hero.webp"
+  image: "photo/hero.jpg"
   image_alt: "Женские рубашки больших размеров «Маргарита Чистова»"
 ---
 
