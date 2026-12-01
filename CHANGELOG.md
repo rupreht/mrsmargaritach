@@ -14,6 +14,11 @@
 
 - **Главная основного сайта и городских поддоменов — один шаблон**: общие блоки рендерит `layouts/partials/home-sections.html`, первый экран — новый `layouts/partials/home-hero.html` (подключается из `layouts/index.html` и `layouts/partials/city-home.html`). Разметка, контейнеры и стили героя и секций больше не дублируются, поэтому городская главная совпадает с основной. Городские данные (`hero`, вступительный текст, факты доставки, `featured`, `prefill`) по-прежнему берутся из `city-content/<code>/_index.md` и `data/cities.yaml`.
 - **Каталог: защита от горизонтального выхода за viewport**: базовый `.card-grid` переведён с `1fr` на `minmax(0, 1fr)` (как в медиа-запросах), элементам сетки и `.card-model` добавлен `min-width: 0`; колонке подвала `.site-footer__col` и `<select>` переключателя городов — тоже, чтобы список городов не распирал grid. Поведение основного сайта не меняется — правка страхует каталог от min-content переполнения на узких экранах.
+- **Hugo 0.171.0**: генератор обновлён с 0.170.1 — `ARG HUGO_VERSION` в `Dockerfile`, `hugo-version` в `ci.yml`, `deploy.yml` и `links.yml`, версия в README и `docs/implementation_checklist.md`. Пересборка `scripts/build.sh` (основной сайт + 16 городов, 234 `index.html`) проходит без ошибок и предупреждений, `robots.txt` и `sitemap.xml` рендерятся, проверки OG и `html-validate` чистые. Вывод побайтово совпадает с 0.170.1: во всех HTML отличается только `<meta name="generator">`. Изменения релиза проект не затрагивают — нет `hugo.IsExtended`, `strings.Truncate`, шаблонов без output format в имени, файлов с `#` в пути и своих render hooks; новая диагностика `--printPathWarnings` пересечений алиасов не находит.
+
+### Fixed
+
+- **Телефонная ссылка в «Реквизитах» (`/delivery/`)**: в Hugo 0.171.0 embedded link render hook стал поведением по умолчанию (`renderHooks.link.useEmbedded = "fallback"`) и подставляет адрес в `href` без `safeURL`, поэтому Markdown-ссылка `tel:+79122265077` из `content/delivery/index.md` превращалась в `href="#ZgotmplZ"` — `html/template` не пропускает не-http схемы. Добавлен свой `layouts/_default/_markup/render-link.html`, который выводит `href="{{ .Destination | safeURL }}"` (как уже сделано в `contact-buttons.html` и `footer.html`); телефон на странице снова кликабельный, остальная разметка страницы не изменилась.
 
 ## [0.1.1] — 2026-11-28
 

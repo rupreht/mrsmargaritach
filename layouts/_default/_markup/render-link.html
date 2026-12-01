@@ -1,0 +1,6 @@
+{{- /* Markdown-ссылка. Контекст: Destination, Text, Title (gohugo.io/render-hooks/links).
+       href выводится через safeURL: без этого html/template фильтрует адреса с не-http
+       схемами (например, tel:+7… из «Реквизитов») в href="#ZgotmplZ" — так ведёт себя
+       embedded render hook, включённый по умолчанию в Hugo 0.171.0. */ -}}
+<a href="{{ .Destination | safeURL }}"{{- with .Title }} title="{{ . }}"{{ end -}}>{{- with .Text }}{{ . }}{{ end -}}</a>
+{{- /* Убираем завершающий перевод строки, чтобы ссылка оставалась внутри текста. */ -}}

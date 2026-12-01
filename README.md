@@ -12,7 +12,7 @@
 
 | Слой | Решение |
 | --- | --- |
-| Генератор | Hugo extended ≥ 0.140 (проект собран на 0.170.1) |
+| Генератор | Hugo extended ≥ 0.140 (проект собран на 0.171.0) |
 | Контент | Markdown + YAML в `content/` и `data/` |
 | Стили | SCSS через Hugo Pipes (`css.Sass`), один файл, `brew install dart-sass` |
 | Скрипты | ванильный ES2020, один бандл (`js.Build`), без фреймворков |
@@ -87,7 +87,7 @@ task docker:shell    # shell с тулчейном
 
 | Стадия | Что внутри | Назначение |
 | --- | --- | --- |
-| `tools` | Hugo extended 0.170.1, Dart Sass, Python + yamllint, Node 22, lychee, Task | `hugo server`, ручные проверки, `task` |
+| `tools` | Hugo extended 0.171.0, Dart Sass, Python + yamllint, Node 22, lychee, Task | `hugo server`, ручные проверки, `task` |
 | `builder` | `tools` + исходники → `bash scripts/build.sh dist` | сборка основного сайта и городов |
 | `test` | `builder` + Chromium | прогон проверок `ci.yml`, Lighthouse |
 | `nginx` (по умолчанию) | `nginx:stable-alpine` + `dist/` + `docker/nginx.conf` | финальный образ |
