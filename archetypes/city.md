@@ -15,7 +15,7 @@ hero:
   subtitle: ""
   cta_label: "Написать мне"
   cta_anchor: "contacts"
-  image: "photo/hero.webp"
+  image: "photo/hero.jpg"
   image_alt: "Женские рубашки больших размеров «Маргарита Чистова» в <Городе>"
 ---
 

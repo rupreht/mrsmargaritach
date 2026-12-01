@@ -17,7 +17,7 @@
     {{- with $res -}}
       {{- $img = . -}}
       {{- $alt = $hero.image_alt | default $page.Title -}}
-      {{- /* Hero: на ≥768px колонка ≈ 0.95fr сетки .hero__inner, на мобильном — вся ширина. */ -}}
+      {{- /* Hero: на ≥768px колонка = 50% сетки .hero__inner, на мобильном — вся ширина. */ -}}
       {{- $sizes = "(max-width: 767px) 100vw, 50vw" -}}
     {{- end -}}
   {{- end -}}

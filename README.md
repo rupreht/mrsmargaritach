@@ -152,7 +152,7 @@ layouts/
 assets/
   scss/                        токены, база, сетка, компоненты, утилиты
   js/                          main, consent (Метрика после согласия), filters
-  photo/                       фото для страниц вне бандлов: photo/hero.webp на главной
+  photo/                       фото для страниц вне бандлов: photo/hero.jpg на главной
 archetypes/                    шаблоны новых страниц: default, model, collection
 static/favicon.svg
 deploy/nginx.conf              конфиг хостинга
@@ -258,7 +258,7 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 | Telegram, MAX, Wildberries, e-mail | `data/contacts.yaml` | 🟡 e-mail и Wildberries заполнены; Telegram и MAX пусты (`todo: true`) |
 | Обмеры 50–72 | `data/sizes.yaml` | ✅ заполнены все размеры 50–72 (12 строк, полуобхват); строка 72 — расчётная |
 | Фото съёмки | `content/**/`, `static/images/` | 🟡 59 фото у 7 моделей (cover + галереи); `static/images/` не используется; финал съёмки (M3) подтвердить |
-| OG-превью 1200×630 | `static/og/og-cover.jpg` | ⛔ файла нет — пока используется `photo/hero.webp` |
+| OG-превью 1200×630 | `static/og/og-cover.jpg` | ⛔ файла нет — пока используется `photo/hero.jpg` |
 | Юридические тексты | `content/offer`, `content/privacy`, `content/delivery` | 🟡 политика — редакция от 24.11.2026; оферта — черновик до проверки юристом (L-04); доставка — готова |
 | Городские факты: ПВЗ, сроки, отзывы | `data/cities.yaml` | ⛔ все 16 городов `ready: false`, `pickup_points` пусты |
 | DNS поддоменов и wildcard TLS | панель NetAngels | ⛔ вне кода: wildcard `*.stilgrad.ru` — 16 канонических хостов, 24 алиаса и CDN-хост `cdn.stilgrad.ru` |
