@@ -11,7 +11,7 @@ seo:
   description: ""
 hero:
   eyebrow: "Маргарита Чистова — <Город>"
-  title: "Рубашки, в которых хорошо — в <Городе>"
+  title: "Рубашки, в которых хорошо"
   subtitle: ""
   cta_label: "Написать мне"
   cta_anchor: "contacts"
