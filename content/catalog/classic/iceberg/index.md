@@ -7,10 +7,10 @@ article: "97989801"
 color_name: "Холодный белый"
 color_hex: "#F1F5F8"
 price: 5200
-status: "в наличии"
+status: ""           # в наличии | под заказ | снята с продажи
 fit: "свободный, прямой силуэт"
 fabric_id: "muslin"           # mixed | cotton | muslin → data/fabrics.yaml
-sizes: ["54", "56", "58"]
+sizes: []
 badge: ""
 description: "Воздушная рубашка холодного белого цвета из двухслойного муслина — свежая база, которая не требует глажки."
 details:
