@@ -46,9 +46,6 @@
         {{- with site.Params.email }}
         <li><a href="mailto:{{ . }}">{{ . }}</a></li>
         {{- end }}
-        {{- with site.Params.pickup }}
-        <li>{{ . }}</li>
-        {{- end }}
         {{- with site.Params.declarationNumber }}
         <li class="site-footer__declaration">Декларация соответствия {{ . }}{{ with site.Params.declarationDate }} от {{ . }}{{ end }}</li>
         {{- end }}
