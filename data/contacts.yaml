@@ -1,7 +1,8 @@
 # Каналы связи. Используются в шапке, подвале, CTA-блоках и sticky-панели.
 # Правила ссылок — docs/implementation_plan.md, п. 2.5.3:
 #   WhatsApp — wa.me, ВК — vk.me, Telegram — t.me/<username> (текст не поддерживается),
-#   MAX — ссылка-приглашение от владелицы (не конструировать самостоятельно).
+#   MAX — ссылка-приглашение от владелицы вида https://max.ru/u/<код> (не конструировать
+#   самостоятельно: по номеру телефона MAX ссылку не строит, у личных профилей нет @username).
 # Пустой url = канал не выводится на сайте. TODO-каналы нужно заполнить до запуска.
 
 - channel: vk
@@ -13,10 +14,10 @@
 
 - channel: telegram
   label: "Telegram"
-  url: ""  # TODO: https://t.me/<username>
+  url: "https://t.me/MargaritaChistova"
   prefill: "Здравствуйте, Маргарита! Пишу с сайта."
   is_primary: true
-  todo: true
+  todo: false
 
 - channel: whatsapp
   label: "WhatsApp"
@@ -27,7 +28,10 @@
 
 - channel: max
   label: "MAX"
-  url: ""  # TODO: ссылка-приглашение от владелицы
+  # TODO: только ссылка-приглашение из приложения MAX (Профиль → QR-код → «Поделиться»),
+  # вид https://max.ru/u/<код>. Номер для поиска в MAX — +7 912 226-50-77, но ссылку
+  # по номеру построить нельзя: max.ru/<номер> и max.ru/u/<номер> отдают 404.
+  url: ""
   prefill: "Здравствуйте, Маргарита! Пишу с сайта."
   is_primary: true
   todo: true
