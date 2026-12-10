@@ -364,15 +364,25 @@ seo:
 
 ```scss
 :root {
-  --c-bg:        #FAF7F0;  // тёплый молочный
-  --c-bg-alt:    #F3EDE2;  // песочный
-  --c-text:      #3A322C;  // тёмно-коричневый, не чёрный
-  --c-muted:     #6E6259;
-  --c-accent:    #6B7355;  // оливковый
-  --c-accent-2:  #9AA17F;  // шалфей
+  --c-bg:        #AFCAD2;  // светлый голубой, основной фон
+  --c-bg-alt:    #91B4BE;  // голубой темнее: шапка, финальный CTA, подвал
+  --c-text:      #2B4F59;  // тёмный сине-зелёный, не чёрный
+  --c-muted:     #31545E;
+  --c-accent:    #D6AF8F;  // песочный — заливка кнопок
+  --c-accent-dark: #C79F7C; // песочный, hover
+  --c-on-accent: #1F3F49;  // текст на песочной заливке
+  --c-accent-ink: #1D4B5C; // акцентный текст: ссылки, номера, «+» аккордеона
+  --c-accent-2:  #C3DBE1;  // светлый акцент: бейджи, заливки
   --c-terra:     #B4664A;  // терракота (только акценты)
-  --c-border:    #DED3C4;
+  --c-border:    #93B5BF;
   --c-error:     #A63D2F;
+  --c-white:     #F5FAFB;  // поверхности карточек
+
+  // На тёмной поверхности (--c-bg-alt) --c-text даёт только 4.0:1,
+  // поэтому внутри шапки, CTA и подвала текст и границы темнее (5.1:1).
+  --c-text-on-alt:    #1F3F49;
+  --c-muted-on-alt:   #26464F;
+  --c-border-on-alt:  rgba(31, 63, 73, 0.28);
 
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-body:    "Inter", -apple-system, "Segoe UI", sans-serif;

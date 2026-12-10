@@ -4,7 +4,7 @@
   left: -9999px;
   top: 0;
   background: var(--c-accent);
-  color: var(--c-white);
+  color: var(--c-on-accent);
   padding: var(--space-3) var(--space-4);
   z-index: 100;
 }
@@ -28,7 +28,7 @@
 // Шапка
 .site-header {
   border-bottom: 1px solid var(--c-border);
-  background: var(--c-bg);
+  background: var(--c-bg-alt);
 }
 
 .site-header__inner {
@@ -78,8 +78,8 @@
 
 .site-nav__link:hover,
 .site-nav__link[aria-current="page"] {
-  border-color: var(--c-accent);
-  color: var(--c-accent);
+  border-color: var(--c-accent-ink);
+  color: var(--c-accent-ink);
 }
 
 // Кнопки
@@ -103,24 +103,24 @@
 
 .btn--primary {
   background: var(--c-accent);
-  color: var(--c-white);
+  color: var(--c-on-accent);
 }
 
 .btn--primary:hover,
 .btn--primary:focus {
   background: var(--c-accent-dark);
-  color: var(--c-white);
+  color: var(--c-on-accent);
 }
 
 .btn--secondary {
   background: transparent;
-  border-color: var(--c-accent);
-  color: var(--c-accent);
+  border-color: var(--c-accent-ink);
+  color: var(--c-accent-ink);
 }
 
 .btn--secondary:hover,
 .btn--secondary:focus {
-  background: var(--c-accent);
+  background: var(--c-accent-ink);
   color: var(--c-white);
 }
 
@@ -132,8 +132,8 @@
 
 .btn--ghost:hover,
 .btn--ghost:focus {
-  border-color: var(--c-accent);
-  color: var(--c-accent);
+  border-color: var(--c-accent-ink);
+  color: var(--c-accent-ink);
 }
 
 .btn--s {
@@ -147,7 +147,7 @@
   border: 0;
   padding: 0;
   font: inherit;
-  color: var(--c-accent);
+  color: var(--c-accent-ink);
   text-decoration: underline;
   text-underline-offset: 0.18em;
   cursor: pointer;
@@ -156,7 +156,7 @@
 // Первый экран
 .hero {
   padding: var(--space-7) 0 var(--space-8);
-  background: var(--c-bg-alt);
+  background: var(--c-bg);
 }
 
 .hero__inner {
@@ -230,7 +230,7 @@
   display: block;
   font-family: var(--font-display);
   font-size: 1.25rem;
-  color: var(--c-accent);
+  color: var(--c-accent-ink);
   margin-bottom: var(--space-2);
 }
 
@@ -262,7 +262,7 @@
 
 .manifest__conclusion {
   font-weight: 500;
-  color: var(--c-accent);
+  color: var(--c-accent-ink);
   margin: 0;
 }
 
@@ -288,14 +288,14 @@
   content: "—";
   position: absolute;
   left: 0;
-  color: var(--c-accent);
+  color: var(--c-accent-ink);
 }
 
 // Цитата
 .quote {
   margin: 0;
   padding-left: var(--space-5);
-  border-left: 2px solid var(--c-accent-2);
+  border-left: 2px solid var(--c-accent);
 }
 
 .quote--large {
@@ -353,7 +353,7 @@
   width: 55%;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 1px solid rgba(58, 50, 44, 0.15);
+  border: 1px solid rgba(31, 63, 73, 0.15);
 }
 
 .card-model__body {
@@ -374,7 +374,7 @@
 }
 
 .card-model__title a:hover {
-  color: var(--c-accent);
+  color: var(--c-accent-ink);
 }
 
 .card-model__price {
@@ -454,7 +454,7 @@
 
   thead th {
     font-weight: 600;
-    background: var(--c-bg-alt);
+    background: var(--c-white);
   }
 
   &__caption {
@@ -490,8 +490,8 @@
   height: 32px;
   margin-bottom: var(--space-3);
   border-radius: 50%;
-  background: var(--c-bg-alt);
-  color: var(--c-accent);
+  background: var(--c-accent);
+  color: var(--c-on-accent);
   font-weight: 600;
 }
 
@@ -571,7 +571,7 @@
 .accordion__summary::after {
   content: "+";
   font-size: 1.25rem;
-  color: var(--c-accent);
+  color: var(--c-accent-ink);
   flex: none;
 }
 
@@ -652,7 +652,7 @@
   background: var(--c-white);
   border: 1px solid var(--c-border);
   border-radius: var(--radius-card);
-  box-shadow: 0 8px 24px rgba(58, 50, 44, 0.12);
+  box-shadow: 0 8px 24px rgba(31, 63, 73, 0.16);
 }
 
 .cookie-banner__text {
@@ -701,7 +701,7 @@
 }
 
 .breadcrumbs__list a:hover {
-  color: var(--c-accent);
+  color: var(--c-accent-ink);
 }
 
 // Превью коллекций на главной
@@ -722,7 +722,7 @@
   gap: var(--space-2);
   height: 100%;
   padding: var(--space-5);
-  background: var(--c-bg-alt);
+  background: var(--c-white);
   border: 1px solid var(--c-border);
   border-radius: var(--radius-card);
   color: var(--c-text);
@@ -730,7 +730,7 @@
 }
 
 .collection-teasers__link:hover {
-  border-color: var(--c-accent);
+  border-color: var(--c-accent-ink);
 }
 
 .collection-teasers__title {
@@ -783,7 +783,7 @@
   font-size: 0.8125rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--c-accent);
+  color: var(--c-accent-ink);
 }
 
 .fabric-card__props {
@@ -806,7 +806,7 @@
 
 .fabric-card--detail {
   padding: var(--space-6);
-  background: var(--c-bg-alt);
+  background: var(--c-white);
 }
 
 // Страница модели
@@ -899,8 +899,8 @@
 .note {
   padding: var(--space-4);
   margin: 0 0 var(--space-5);
-  border-left: 3px solid var(--c-accent-2);
-  background: var(--c-bg-alt);
+  border-left: 3px solid var(--c-accent);
+  background: var(--c-white);
   font-size: 0.9375rem;
 }
 
@@ -928,7 +928,7 @@
   padding: var(--space-8) var(--space-4);
   text-align: center;
   color: var(--c-muted);
-  background: var(--c-bg-alt);
+  background: var(--c-white);
   border: 1px dashed var(--c-border);
 }
 
@@ -966,6 +966,14 @@
   font-size: 0.9375rem;
 }
 
+/* CTA и подвал теперь одного цвета (--c-bg-alt): полоска фона между ними
+   читалась бы как случайный разрыв. CTA — последний блок <main>, поэтому
+   у подвала после него убираем отступ. Без :has() (старые браузеры) правило
+   просто не применится — полоска останется, вёрстка не поедет. */
+main:has(> .section--cta:last-child) + .site-footer {
+  margin-top: 0;
+}
+
 .site-footer__grid {
   display: grid;
   gap: var(--space-6);
@@ -992,7 +1000,7 @@
 .site-footer__signature {
   font-family: var(--font-display);
   font-size: 1.25rem;
-  color: var(--c-accent);
+  color: var(--c-accent-ink);
   margin: 0;
 }
 
@@ -1023,7 +1031,7 @@
 }
 
 .site-footer__list a:hover {
-  color: var(--c-accent);
+  color: var(--c-accent-ink);
 }
 
 .site-footer__list--plain {
@@ -1041,7 +1049,7 @@
   font-size: 1rem;
   color: var(--c-text);
   background-color: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23766' stroke-width='1.5' d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%231f3f49' stroke-width='1.5' d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   border: 1px solid var(--c-border);
@@ -1053,11 +1061,11 @@
 
 .city-select:hover,
 .city-select:focus {
-  border-color: var(--c-accent);
+  border-color: var(--c-accent-ink);
 }
 
 .city-select:focus-visible {
-  outline: 2px solid var(--c-accent);
+  outline: 2px solid var(--c-accent-ink);
   outline-offset: 2px;
 }
 
@@ -1204,5 +1212,20 @@
 
 .filters__empty {
   color: var(--c-muted);
+}
+
+/* Тёмные поверхности — шапка, финальный CTA («Давайте подберём ваш размер»)
+   и подвал. Фон у них задан выше через --c-bg-alt; здесь переопределяем только
+   текст и границы: --c-text (#2b4f59) на #91b4be даёт 4.0:1, а внутри этих
+   блоков нужны 4.5:1 и выше (WCAG AA), поэтому берём более тёмные оттенки.
+   Кастомные свойства наследуются, так что все потомки (ссылки, подписи,
+   крошки, «Настройки cookie») получают контрастный цвет автоматически. */
+.site-header,
+.section--cta,
+.site-footer {
+  --c-text: var(--c-text-on-alt);
+  --c-muted: var(--c-muted-on-alt);
+  --c-accent-ink: var(--c-text-on-alt);
+  --c-border: var(--c-border-on-alt);
 }
 

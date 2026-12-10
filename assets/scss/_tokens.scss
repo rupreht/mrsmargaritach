@@ -1,16 +1,24 @@
 // Токены дизайн-системы (docs/implementation_plan.md, п. 2.6.1).
 :root {
-  --c-bg: #faf7f0;          // тёплый молочный
-  --c-bg-alt: #f3ede2;      // песочный
-  --c-text: #3a322c;        // тёмно-коричневый, не чёрный
-  --c-muted: #6e6259;
-  --c-accent: #6b7355;      // оливковый
-  --c-accent-dark: #5c6349; // оливковый, hover
-  --c-accent-2: #9aa17f;    // шалфей
+  --c-bg: #afcad2;          // светлый голубой — основной фон страниц
+  --c-bg-alt: #91b4be;      // голубой темнее: шапка, финальный CTA, подвал
+  --c-text: #2b4f59;        // тёмный сине-зелёный, не чёрный
+  --c-muted: #31545e;
+  --c-accent: #d6af8f;      // песочный — заливка кнопок («Написать мне», каналы)
+  --c-accent-dark: #c79f7c; // песочный, hover
+  --c-on-accent: #1f3f49;   // текст и иконки на песочной заливке
+  --c-accent-ink: #1d4b5c;  // акцентный текст: ссылки, номера, «+» аккордеона
+  --c-accent-2: #c3dbe1;    // светлый акцент: бейджи, заливки
   --c-terra: #b4664a;       // терракота, только акценты
-  --c-border: #ded3c4;
+  --c-border: #93b5bf;
   --c-error: #a63d2f;
-  --c-white: #fffdf8;
+  --c-white: #f5fafb;       // поверхности карточек
+
+  /* Текст и границы на тёмной поверхности (--c-bg-alt): --c-text даёт на ней
+     только 4.0:1, поэтому внутри шапки, CTA и подвала берём темнее — 5.1:1. */
+  --c-text-on-alt: #1f3f49;
+  --c-muted-on-alt: #26464f;
+  --c-border-on-alt: rgba(31, 63, 73, 0.28);
 
   --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
@@ -29,5 +37,5 @@
   --radius-card: 2px;
   --container: 1160px;
   --container-narrow: 720px;
-  --shadow-soft: 0 1px 2px rgba(58, 50, 44, 0.06);
+  --shadow-soft: 0 1px 2px rgba(31, 63, 73, 0.12);
 }

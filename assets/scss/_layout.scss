@@ -60,8 +60,8 @@
 }
 
 .section__link:hover {
-  color: var(--c-accent);
-  border-color: var(--c-accent);
+  color: var(--c-accent-ink);
+  border-color: var(--c-accent-ink);
 }
 
 .section__note {
@@ -112,7 +112,7 @@
 
 .prose th {
   font-weight: 600;
-  background: var(--c-bg-alt);
+  background: var(--c-white);
 }
 
 .card-grid {
