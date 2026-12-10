@@ -168,14 +168,14 @@ docker/check.sh                проверки в контейнере по ш�
 scripts/check_og.py            валидатор OG-разметки в собранном public/
 scripts/build.sh               мультисборка: основной сайт + городские поддомены
 scripts/run-city.sh            локальный городской сайт с live-reload (hugo server)
-scripts/deploy.sh              раскладка релиза по виртуальным хостам (www-симлинки)
+scripts/deploy.sh              раскладка релиза по виртуальным хостам (www-симлинки), SINGLE_HOST — dev-стенд
 scripts/list_domains.py        домены из alias.stilgrad.md (--column main — канонические)
 scripts/sync_city_domains.py   сверка data/cities.yaml с alias.stilgrad.md
 alias.stilgrad.md              таблица городов и доменов — источник истины
 city-config/<code>.toml        конфиг городской сборки: baseURL + cityCode
 city-content/<code>/           городской мини-сайт: лендинг, доставка, каталог, вопросы
 data/cities.yaml               факты по городам: ПВЗ, сроки доставки, подборки моделей
-.github/workflows/             ci.yml, deploy.yml, links.yml
+.github/workflows/             ci.yml, deploy.yml, dev.yml, links.yml
 .editorconfig                  отступы и кодировка для редакторов
 ```
 
@@ -286,4 +286,7 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 - `html-validate` запускается через `npx` и требует Node ≥ 22.22 (в CI нужная версия ставится шагом `actions/setup-node`). Сам сайт по-прежнему собирается Hugo без Node; локальный прогон — `task test:validate`.
 - Lighthouse CI (`.lighthouserc.cjs`) собирает список URL из готового `public/`: главная, корень каталога, по одной карточке из каждой коллекции (`/catalog/<collection>/<model>/`) и городские лендинги Москвы и Екатеринбурга (`/cities/moscow/`, `/cities/ekb/`, константа `CITY_URL_CODES`). Модели можно добавлять, удалять и переименовывать без правки конфига. Полный обход всех страниц сборки — `LHCI_ALL_PAGES=1 npx --yes @lhci/cli@0.14.0 autorun` (в разы дольше). Аудиты `is-on-https` и `redirects-http` пропущены (`collect.settings.skipAudits`) и отключены в `assert` (`"off"`): в CI сайт отдаётся по `http://localhost`, проверки HTTPS к нему неприменимы. Локально: `hugo --minify --gc && npx --yes @lhci/cli@0.14.0 autorun` (нужен установленный Chrome).
 - Деплой — отдельный workflow `deploy.yml`: запускается по `workflow_run` после успешного прогона `ci` на `main` (и вручную через `workflow_dispatch`). Нужны секреты `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS` и переменная `SITE_BASE_URL`. На хостинге каждый виртуальный хост — отдельный каталог в домашней директории SSH-пользователя (`stilgrad.ru/`, `moscow.stilgrad.ru/`, …): `scripts/deploy.sh` кладёт релиз в `<host>/releases/<RELEASE>`, атомарно переключает `<host>/www` и делает `touch <host>/reload`. Шаг деплоя неинтерактивный: ssh без запросов пароля и подтверждений, с таймаутами — при неверном ключе или `known_hosts` он падает сразу с сообщением «Нет доступа по SSH к …», а не висит в логе. Хранятся 5 последних релизов; откат — вручную переключить `www` на предыдущий релиз: `ssh … "ln -sfn releases/<старый-ts> <host>/www"`.
+- Dev-стенд — workflow `dev.yml`: каждый коммит в ветку открытого PR (события `opened`, `synchronize`, `reopened`, `ready_for_review`) и ручной запуск выкатывают ветку на `https://dev.stilgrad.ru`. Это отдельный виртуальный хост того же хостинга — каталог `~/dev.stilgrad.ru` с той же схемой релизов (`releases/<RELEASE>` + симлинк `www`, см. `scripts/deploy.sh`), поэтому нужны ровно те же секреты (`SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS`); переменные `DEV_HOST` и `DEV_SITE_BASE_URL` переопределяют хост и `baseURL` (по умолчанию `dev.stilgrad.ru` и `https://dev.stilgrad.ru/`). Собирается только основной сайт (`hugo --minify --baseURL … --destination dist`): медиа генерируется прямо в сборке и раздаётся с dev-хоста, поэтому превью не зависит от прод-CDN и показывает новые фото; города не собираются — их поддомены живут только на проде. `HUGO_PARAMS_NOINDEX=true` форсирует `noindex` независимо от `hugo.toml`, так что стенд закрыт от индексации даже после снятия `noindex` перед запуском; `HUGO_PARAMS_METRIKAID` в сборке пустой — визиты превью не попадают в статистику Метрики прода. Деплой — режим `SINGLE_HOST=dev.stilgrad.ru scripts/deploy.sh <RELEASE> dist`: весь `dist` раскладывается в один хост, совпадение `SINGLE_HOST` с `APEX_HOST`/`CDN_HOST` прерывает запуск. Стенд один на все ветки (последний выкаченный коммит; `concurrency: deploy-dev` с `cancel-in-progress`), какая ветка живёт сейчас — видно на `/dev-stand.json`; хранятся 2 последних релиза.
 - `links.yml` — ручная проверка ссылок (`lychee` + issue-репорт): Actions → Links → Run workflow, плюс ночной прогон по расписанию. Собирает сайт тем же шагом `dart sass` и проверяет внешние адреса и городские поддомены, которые отвечают только после деплоя; в блокирующий `ci.yml` не входит.
+
+

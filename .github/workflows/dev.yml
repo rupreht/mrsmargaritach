@@ -1,0 +1,127 @@
+name: dev
+
+# Dev-стенд: текущая ветка выкатывается на https://dev.stilgrad.ru.
+# Триггеры — события PR (открытие, новый коммит в ветку PR, повторное открытие,
+# снятие draft) и ручной запуск. Отдельного гейта по ci нет: цель стенда —
+# посмотреть изменения до мержа, а собственная сборка падает, если ветка не
+# собирается. Продакшн-деплой (deploy.yml) этот workflow не затрагивает.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Один хост на все ветки: на стенде всегда последний выкаченный коммит.
+# Новый запуск отменяет предыдущий — активный релиз при этом не страдает:
+# симлинк www переключается только после успешной загрузки (scripts/deploy.sh).
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: true
+
+env:
+  # dev.stilgrad.ru — отдельный виртуальный хост того же хостинга, что и прод:
+  # каталог ~/dev.stilgrad.ru в домашней директории SSH-пользователя.
+  DEV_HOST: ${{ vars.DEV_HOST || 'dev.stilgrad.ru' }}
+  DEV_BASE_URL: ${{ vars.DEV_SITE_BASE_URL || 'https://dev.stilgrad.ru/' }}
+  DEV_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+  DEV_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  DEV_PR: ${{ github.event.pull_request.number }}
+  DEV_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+  # Стенду хватает двух релизов: откат на шаг назад и место на хостинге.
+  KEEP_RELEASES: 2
+
+jobs:
+  dev:
+    # PR из форков не получают секреты — для них стенд не собирается.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Превью самой ветки, а не merge-коммита PR.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: dart sass
+        uses: dw-labs-org/dart-sass-gha@d5c4c43545a79eaaa11cb4ec8363462702346184 # v1.0.1
+
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
+        with:
+          hugo-version: "0.171.0"
+          extended: true
+
+      - name: Build
+        # Только основной сайт: города живут на прод-поддоменах, а CDN-набор не
+        # нужен — медиа генерируется прямо в dist/ и раздаётся с dev-хоста, чтобы
+        # превью показывало и новые фото. HUGO_PARAMS_NOINDEX — env-оверрайд
+        # hugo.toml: стенд закрыт от индексации, даже если noindex снимут.
+        # HUGO_PARAMS_METRIKAID — пустой id: loadMetrika() выходит сразу, поэтому
+        # визиты превью не попадают в статистику Метрики прода.
+        env:
+          HUGO_PARAMS_NOINDEX: "true"
+          HUGO_PARAMS_METRIKAID: ""
+        run: |
+          hugo --minify --gc --environment production \
+            --baseURL "$DEV_BASE_URL" --destination dist
+
+      - name: Dev-stand info
+        # /dev-stand.json в корне сборки: видно, какая ветка и коммит сейчас на
+        # стенде — он один на все PR, поэтому «чей это релиз» неочевидно.
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          from datetime import datetime, timezone
+
+          info = {
+              "branch": os.environ.get("DEV_BRANCH", ""),
+              "sha": os.environ.get("DEV_SHA", ""),
+              "pr": int(os.environ["DEV_PR"]) if os.environ.get("DEV_PR") else None,
+              "workflow_run": os.environ.get("DEV_RUN_URL", ""),
+              "deployed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+          }
+          pathlib.Path("dist/dev-stand.json").write_text(
+              json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(info, ensure_ascii=False))
+          PY
+
+      - name: Setup known_hosts
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 700 ~/.ssh
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_KEY }}
+
+      - name: Deploy to ${{ env.DEV_HOST }}
+        # SINGLE_HOST — режим одного хоста в scripts/deploy.sh: весь dist
+        # (с медиа) в <host>/releases/<RELEASE> + атомарный www. Секреты и
+        # SSH-пользователь те же, что у прода: dev — соседний виртуальный хост.
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SINGLE_HOST: ${{ env.DEV_HOST }}
+        run: |
+          RELEASE=$(date -u +%Y%m%d%H%M%S)
+          bash scripts/deploy.sh "$RELEASE" dist
+
+      - name: Summary
+        run: |
+          {
+            echo "### Dev-стенд"
+            echo ""
+            echo "- ${DEV_BASE_URL}"
+            echo "- ветка \`${DEV_BRANCH}\` @ \`${DEV_SHA:0:7}\`"
+            echo "- что выкачено: ${DEV_BASE_URL%/}/dev-stand.json"
+          } >> "$GITHUB_STEP_SUMMARY"
