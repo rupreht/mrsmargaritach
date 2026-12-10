@@ -109,7 +109,7 @@
 {{ partial "cta.html" (dict
   "id" "order"
   "title" (.Params.cta.label | default "Написать про эту модель")
-  "text" "Напишите — уточним размер, наличие и срок пошива."
+  "text" "Напишите — уточним размер и наличие."
   "prefill" (.Params.cta.prefill | default "")
   "model" $slug
 ) }}
