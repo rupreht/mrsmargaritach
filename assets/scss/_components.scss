@@ -3,8 +3,8 @@
   position: absolute;
   left: -9999px;
   top: 0;
-  background: var(--c-accent);
-  color: var(--c-on-accent);
+  background: var(--c-accent-ink);
+  color: var(--c-white);
   padding: var(--space-3) var(--space-4);
   z-index: 100;
 }
@@ -295,7 +295,7 @@
 .quote {
   margin: 0;
   padding-left: var(--space-5);
-  border-left: 2px solid var(--c-accent);
+  border-left: 2px solid var(--c-accent-ink);
 }
 
 .quote--large {
@@ -490,8 +490,8 @@
   height: 32px;
   margin-bottom: var(--space-3);
   border-radius: 50%;
-  background: var(--c-accent);
-  color: var(--c-on-accent);
+  background: var(--c-accent-2);
+  color: var(--c-accent-ink);
   font-weight: 600;
 }
 
@@ -899,7 +899,7 @@
 .note {
   padding: var(--space-4);
   margin: 0 0 var(--space-5);
-  border-left: 3px solid var(--c-accent);
+  border-left: 3px solid var(--c-accent-ink);
   background: var(--c-white);
   font-size: 0.9375rem;
 }

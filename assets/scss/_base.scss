@@ -95,8 +95,8 @@ blockquote {
 }
 
 ::selection {
-  background: var(--c-accent);
-  color: var(--c-on-accent);
+  background: var(--c-accent-2);
+  color: var(--c-text);
 }
 
 @media (prefers-reduced-motion: reduce) {
