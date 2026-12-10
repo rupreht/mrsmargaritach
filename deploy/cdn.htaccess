@@ -1,0 +1,23 @@
+# Apache-конфиг CDN-хоста (cdn.<domain>): медиа (catalog/, photo/) и cities.json.
+# Аналог блока server cdn.<domain> в deploy/nginx.conf. Копируется в
+# dist/cdn/.htaccess скриптом scripts/build.sh. Заголовки обёрнуты в <IfModule>:
+# без mod_headers файл не роняет сайт в 500.
+
+AddDefaultCharset utf-8
+
+<IfModule mod_headers.c>
+  # CORS: fetch(cities.json) с поддоменов + страховка для SRI/шрифтов.
+  Header always set Access-Control-Allow-Origin "*"
+  Header always set Timing-Allow-Origin "*"
+  Header always set X-Content-Type-Options "nosniff"
+
+  # Медиа с контент-хэшем в имени — навсегда.
+  <FilesMatch "\.(webp|jpe?g|png|gif|svg|avif)$">
+    Header always set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # Список городов меняется между релизами — без долгого кэша.
+  <FilesMatch "cities\.json$">
+    Header always set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
