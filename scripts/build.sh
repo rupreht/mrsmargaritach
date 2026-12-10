@@ -118,4 +118,8 @@ done
 python3 "$SCRIPT_DIR/build_cities_json.py" \
   --out "$DEST/cdn/cities.json" --domain "${DOMAIN:-stilgrad.ru}"
 
+# Apache-конфиг CDN-хоста (CORS + кэш медиа) — аналог server cdn.<domain> в nginx.
+# Кладётся только в CDN-набор; основной сайт и города берут .htaccess из static/.
+cp "$SCRIPT_DIR/../deploy/cdn.htaccess" "$DEST/cdn/.htaccess"
+
 echo "==> Готово: $(find "$DEST" -name index.html | wc -l | tr -d ' ') index.html"

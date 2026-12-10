@@ -129,8 +129,9 @@ jobs:
           # Домены сверяются с alias.stilgrad.md: code — «Основной домен»,
           # aliases — «Домен по IATA» + «Человекочитаемый домен».
           python3 scripts/sync_city_domains.py
-          # CDN-набор: список городов (16) + медиа.
+          # CDN-набор: список городов (16) + медиа + Apache-конфиг (CORS/кэш).
           test -f "public/cdn/cities.json"
+          test -f "public/cdn/.htaccess"
           python3 - <<'PY'
           import json, sys
           data = json.load(open("public/cdn/cities.json", encoding="utf-8"))

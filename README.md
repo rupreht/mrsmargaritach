@@ -16,7 +16,7 @@
 | Контент | Markdown + YAML в `content/` и `data/` |
 | Стили | SCSS через Hugo Pipes (`css.Sass`), один файл, `brew install dart-sass` |
 | Скрипты | ванильный ES2020, один бандл (`js.Build`), без фреймворков |
-| Сборка/деплой | GitHub Actions, rsync + nginx |
+| Сборка/деплой | GitHub Actions, rsync + nginx (или Apache через `.htaccess`) |
 
 Node.js не требуется ни для сборки, ни для работы сайта. Корзины, форм и сбора персональных данных на сайте нет.
 
@@ -155,7 +155,9 @@ assets/
   photo/                       фото для страниц вне бандлов: photo/hero.jpg на главной
 archetypes/                    шаблоны новых страниц: default, model, collection
 static/favicon.svg
-deploy/nginx.conf              конфиг хостинга
+static/.htaccess               Apache-конфиг основного сайта и городов (заголовки, кэш, 404)
+deploy/nginx.conf              конфиг хостинга (nginx)
+deploy/cdn.htaccess            Apache-конфиг CDN-хоста (CORS + кэш)
 Dockerfile                     мультистадийная сборка: tools → builder → test → nginx
 compose.yaml                   compose: site (nginx), test (проверки), tools (hugo server)
 docker/nginx.conf              контейнерный конфиг nginx (HTTP-only, те же map/301)
@@ -224,6 +226,7 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 - `scripts/build_cities_json.py` — генерирует `cities.json` (список всех городов) для CDN и выпадающего переключателя.
 - `python3 scripts/sync_city_domains.py` — сверка `data/cities.yaml` с таблицей (запускается в CI).
 - nginx (`deploy/nginx.conf`) — `map $host $city_dir` подставляет root, алиасы отдают 301 на канонический хост; отдельный `server` для `cdn.stilgrad.ru` (CORS + вечный кэш медиа).
+- Apache (`static/.htaccess` + `deploy/cdn.htaccess`) — те же правила без nginx: security-заголовки, кэш (immutable для хэшированных ассетов, no-cache для HTML), `ErrorDocument 404`, CORS и кэш медиа на CDN. Редиректы (www→apex, http→https, алиасы городов) и HTTPS настраиваются в панели хостинга.
 
 ### CDN и общий каталог
 

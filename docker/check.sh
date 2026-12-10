@@ -192,6 +192,7 @@ test -f "$DIST/404.html"
 test -f "$DIST/sitemap.xml"
 test -f "$DIST/favicon.svg"
 test -f "$DIST/.htaccess"
+test -f "$DIST/cdn/.htaccess"
 test -f "$DIST/robots.txt"
 echo "Ключевые файлы на месте"
 

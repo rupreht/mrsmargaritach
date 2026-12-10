@@ -1,1 +1,39 @@
+# Apache-конфиг основного сайта и городских поддоменов — аналог deploy/nginx.conf.
+# Hugo копирует этот файл в корень каждой сборки (static/ -> <корень>).
+# Нужен AllowOverride FileInfo (Header/ErrorDocument). Заголовки обёрнуты в
+# <IfModule>, чтобы отсутствие mod_headers не роняло сайт в 500.
+# Редиректы (www→apex, http→https, алиасы городов) и HTTPS — в панели хостинга.
+
+DirectoryIndex index.html
+AddDefaultCharset utf-8
+
+# Сжатие (обычно уже включено на хостинге).
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+  </IfModule>
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Хэшированные ассеты — навсегда и immutable.
+  <FilesMatch "\.(css|js|woff2?|svg)$">
+    Header always set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # HTML — без кэша, чтобы правки контента появлялись сразу.
+  <FilesMatch "\.html$">
+    Header always set Cache-Control "no-cache"
+  </FilesMatch>
+
+  # Заголовки безопасности (always — чтобы срабатывали и на странице 404).
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https://cdn.stilgrad.ru; style-src 'self' 'unsafe-inline' https://cdn.stilgrad.ru; script-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru; connect-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru; frame-src https://mc.yandex.ru; base-uri 'self'; form-action 'none'"
+  # HSTS отдаётся по HTTPS; по HTTP браузеры его игнорируют.
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# Кастомная 404 (Apache вернёт по ней реальный статус 404).
 ErrorDocument 404 /404.html
+
