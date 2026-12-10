@@ -258,7 +258,7 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 | `noindex = true` → `false` | `hugo.toml` | ⛔ всё ещё `true` — снять перед публикацией |
 | Номер счётчика Метрики | `hugo.toml` → `params.metrikaId` | ✅ `114730476` |
 | ОГРНИП, e-mail | `hugo.toml` → `params` | 🟡 ОГРНИП/ИНН/телефон заполнены; `params.email` пуст — e-mail есть только в `data/contacts.yaml` и юртекстах |
-| Telegram, MAX, Wildberries, e-mail | `data/contacts.yaml` | 🟡 e-mail и Wildberries заполнены; Telegram и MAX пусты (`todo: true`) |
+| Telegram, MAX, Wildberries, e-mail | `data/contacts.yaml` | 🟡 Telegram (`t.me/MargaritaChistova`), Wildberries и e-mail заполнены; MAX пуст (`todo: true`) — нужна ссылка-приглашение `max.ru/u/…`, по номеру +7 (912) 226-50-77 она не строится |
 | Обмеры 54–74 | `data/sizes.yaml` | ✅ заполнены все размеры 54–74 (11 строк, полуобхват); строки 72 и 74 — расчётные |
 | Фото съёмки | `content/**/`, `static/images/` | 🟡 59 фото у 7 моделей (cover + галереи); `static/images/` не используется; финал съёмки (M3) подтвердить |
 | OG-превью 1200×630 | `static/og/og-cover.jpg` | ✅ есть (копия `assets/photo/hero.jpg`, 1200×630 JPEG); `check_og.py --strict` — 0 предупреждений |
