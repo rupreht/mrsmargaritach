@@ -4,7 +4,7 @@
          home    — hugo.Data.home (общие тексты блоков);
          models  — страницы каталога для блока «Модели»;
          delivery— список {title, text} для блока «Доставка и оплата»;
-         steps   — список {title, text} для блока «Как это работает»;
+         steps   — список {title, text} для блока «Как заказать»;
          city    — запись города из data/cities.yaml или false;
          intro   — HTML вступительного текста города (только городской лендинг);
          prefill — заготовка сообщения для CTA (только городской лендинг).
@@ -134,7 +134,7 @@
 
 <section class="section section--steps" id="steps">
   <div class="container">
-    <h2 class="section__title">Как это работает</h2>
+    <h2 class="section__title">Как заказать</h2>
     <ol class="steps">
       {{- range $i, $step := $steps }}
       <li class="steps__item">
