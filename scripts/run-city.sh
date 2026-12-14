@@ -137,7 +137,7 @@ if [ ! -f "$CONFIG" ] || [ ! -d "$CONTENT_DIR" ]; then
 fi
 
 # Временный конфиг монтирования — тот же набор, что в scripts/build.sh:
-# контент города + общий каталог и общие assets/static/data/layouts/i18n.
+# контент города + общие каталог, «О бренде» и assets/static/data/layouts/i18n.
 # Каталог пересоздаётся при каждом запуске и удаляется на выходе.
 mounts_dir="$(mktemp -d)"
 trap 'rm -rf "$mounts_dir"' EXIT
@@ -150,6 +150,9 @@ cat >"$mounts_dir/mounts.toml" <<EOF
   [[module.mounts]]
     source = "content/catalog"
     target = "content/catalog"
+  [[module.mounts]]
+    source = "content/about"
+    target = "content/about"
   [[module.mounts]]
     source = "assets"
     target = "assets"
