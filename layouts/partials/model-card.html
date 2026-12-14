@@ -36,12 +36,12 @@
     <p class="card-model__price">
       {{- with .Params.price }}{{ lang.FormatNumber 0 . }} ₽{{ else }}Цена по запросу{{ end -}}
     </p>
-    {{- with .Params.description }}
+    {{- with .Description }}
     <p class="card-model__text">{{ . }}</p>
     {{- end }}
     {{- if $sizes }}
     <p class="card-model__sizes">Размеры {{ index $sizes 0 }}–{{ index $sizes (sub (len $sizes) 1) }}</p>
     {{- end }}
-    <a class="btn btn--secondary btn--s card-model__cta" href="{{ .RelPermalink }}#order" data-goal="model_cta" data-model="{{ .Params.slug | default .File.BaseFileName }}">Написать про эту модель</a>
+    <a class="btn btn--secondary btn--s card-model__cta" href="{{ .RelPermalink }}#order" data-goal="model_cta" data-model="{{ .Slug | default .File.BaseFileName }}">Написать про эту модель</a>
   </div>
 </article>
