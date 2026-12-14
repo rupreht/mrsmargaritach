@@ -9,7 +9,10 @@ on:
   repository_dispatch:
   workflow_dispatch:
   schedule:
-    - cron: "00 18 * * *"
+    # 12:00 GMT+5 (07:00 UTC)
+    - cron: "00 07 * * *"
+    # 18:00 GMT+5 (13:00 UTC)
+    - cron: "00 13 * * *"
 
 jobs:
   linkChecker:
