@@ -11,6 +11,7 @@
         {{- /* Городской поддомен: только разделы, которые есть в этой сборке. */ -}}
         {{- $cityNav := slice
           (dict "name" "Каталог" "url" ("/catalog/" | relURL))
+          (dict "name" "О бренде" "url" ("/about/" | relURL))
           (dict "name" "Доставка и примерка" "url" ("/delivery/" | relURL))
           (dict "name" "Вопросы" "url" ("/faq/" | relURL)) -}}
         {{- range $cityNav }}
