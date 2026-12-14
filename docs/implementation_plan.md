@@ -514,7 +514,7 @@ seo:
 
 **`ci.yml` (на каждый push в `main` и PR):**
 
-1. `dart sass` + Hugo 0.171.0 extended (версия фиксируется в workflow и в `Dockerfile`).
+1. `dart sass` + Hugo 0.172.2 extended (версия фиксируется в workflow и в `Dockerfile`).
 2. Сборка `scripts/build.sh public`: основной сайт, 16 городских поддоменов (`public/cities/<code>/`), CDN-набор (`public/cdn/`).
 3. `yamllint` для `data/*.yaml` и проверка front matter (`content/` и `city-content/`).
 4. Проверка, что у каждой модели заполнены `price`, `sizes`, `images`, `alt`.

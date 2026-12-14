@@ -1,7 +1,7 @@
 # Чек-лист выполнения плана
 
 > Версия 1.3 от 14.12.2026. Составлен по [`docs/implementation_plan.md`](implementation_plan.md) (v2.2 от 14.12.2026).
-> Проверка — по фактическому коду, данным и мультисборке `scripts/build.sh` (основной сайт, 16 городских поддоменов, CDN-набор) на Hugo 0.171.0 extended.
+> Проверка — по фактическому коду, данным и мультисборке `scripts/build.sh` (основной сайт, 16 городских поддоменов, CDN-набор) на Hugo 0.172.2 extended.
 
 **Легенда**
 
@@ -38,7 +38,7 @@
 
 | ID | Решение | Статус | Факт / что осталось |
 | --- | --- | --- | --- |
-| D-1 | Hugo extended ≥ 0.140, Markdown + data | ✅ | 0.171.0 (CI, Dockerfile, README), контент в `content/` и `data/` |
+| D-1 | Hugo extended ≥ 0.140, Markdown + data | ✅ | 0.172.2 (CI, Dockerfile, README), контент в `content/` и `data/` |
 | D-2 | Хостинг в РФ, nginx, rsync-деплой | ✅ | `deploy/nginx.conf` (плюс Apache-вариант `static/.htaccess` и `deploy/cdn.htaccess`), `deploy.yml` (workflow_run после зелёного `ci` на `main`), мультихостовый `scripts/deploy.sh` (`<host>/releases/<RELEASE>` + симлинк `www`) |
 | D-3 | Без корзины и онлайн-оплаты | ✅ | корзины и платёжных сценариев в коде нет |
 | D-4 | Без форм сбора ПД, deep-links в 4 мессенджера | 🟡 | `<form>` на сайте нет; Telegram (`t.me/MargaritaChistova`), VK и WhatsApp заполнены; MAX ждёт ссылку-приглашение в `data/contacts.yaml` |
@@ -90,7 +90,7 @@
 
 | ID | Требование | Статус | Комментарий |
 | --- | --- | --- | --- |
-| FR-1 | Hugo без Node, сборка без ошибок | ✅ | `scripts/build.sh`: 16 страниц основного сайта + 404, 16 городских сборок, CDN-набор; всего 234 `index.html`, сборка без ошибок (Hugo 0.171.0, Dart Sass) |
+| FR-1 | Hugo без Node, сборка без ошибок | ✅ | `scripts/build.sh`: 16 страниц основного сайта + 404, 16 городских сборок, CDN-набор; всего 234 `index.html`, сборка без ошибок и предупреждений (Hugo 0.172.2, Dart Sass) |
 | FR-2 | Новая модель — без правки шаблонов | ✅ | `content/catalog/**`, архетипы `collection.md` и `model.md` |
 | FR-3 | Карточка модели: все поля, пустое поле не ломает вёрстку | ✅ | `layouts/_default/single.html`, блок ткани по `fabric_id`, фолбэк «Цена по запросу» |
 | FR-4 | Таблица размеров из `data/sizes.yaml` | ✅ | `partials/size-table.html` на главной и карточке модели: 11 строк 54–74 (примечания `notes` не выводятся — B-11) |
@@ -136,7 +136,7 @@
 
 | Параметр | Статус | Комментарий |
 | --- | --- | --- |
-| Hugo extended ≥ 0.140, сборка `--minify --gc` | ✅ | 0.171.0 (CI, Dockerfile, README) |
+| Hugo extended ≥ 0.140, сборка `--minify --gc` | ✅ | 0.172.2 (CI, Dockerfile, README) |
 | Node.js не нужен | ✅ | ни в сборке, ни в рантайме |
 | CSS: SCSS через Hugo Pipes, один файл, fingerprint, ≤ 60 КБ | ✅ | `css.Sass` с транспилером `dartsass` (Dart Sass; в CI — `dart-sass-gha`); 20,2 КБ raw / 4,6 КБ gzip |
 | JS: ES2020, один бандл ≤ 30 КБ | ✅ | 6,1 КБ, `type="module"`, `js.Build`, fingerprint |
@@ -276,7 +276,7 @@
 | B-13 | Нет кнопки «Скопировать текст» для Telegram (FR-7) | ⛔ открыт | `layouts/partials/contact-buttons.html` |
 | B-14 | `assets/photo/~E5A6295.JPG` — неиспользуемый исходник 6,2 МБ в рабочей копии (в git не попал) | ⛔ открыт | `assets/photo/` |
 | B-15 | Lighthouse в CI пока не блокирующий (html-validate — блокирующий) | 🟡 временно | `.github/workflows/ci.yml`, `.lighthouserc.cjs` |
-| B-16 | `.Params.slug` и `.Params.description` — deprecated с Hugo 0.169: при локальной сборке на 0.172.2 дают WARN, в будущих версиях удаляются | ⛔ открыт | `layouts/_default/single.html`, `layouts/partials/model-card.html` |
+| B-16 | `.Params.slug` и `.Params.description` — deprecated с Hugo 0.169: давали WARN при сборке, в будущих версиях удаляются | ✅ исправлено 14.12: заменены на `.Slug` и `.Description`, сборка на 0.172.2 без WARN, вывод HTML не изменился | `layouts/_default/single.html`, `layouts/partials/model-card.html`, `layouts/partials/product-data.html` |
 
 ## Блокеры запуска
 
