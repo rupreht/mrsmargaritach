@@ -4,7 +4,7 @@
 {{- $page := . -}}
 {{- $id := "" -}}
 {{- with $page.Params.article }}{{ $id = printf "%v" . }}{{ end -}}
-{{- if not $id }}{{ with $page.Params.slug }}{{ $id = printf "%v" . }}{{ end }}{{ end -}}
+{{- if not $id }}{{ with $page.Slug }}{{ $id = printf "%v" . }}{{ end }}{{ end -}}
 {{- if not $id }}{{ with $page.File }}{{ $id = .BaseFileName }}{{ end }}{{ end -}}
 {{- $category := "" -}}
 {{- with $page.CurrentSection }}{{ if .Params.model_type }}{{ $category = .Title }}{{ end }}{{ end -}}

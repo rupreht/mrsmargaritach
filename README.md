@@ -12,7 +12,7 @@
 
 | Слой | Решение |
 | --- | --- |
-| Генератор | Hugo extended ≥ 0.140 (проект собран на 0.171.0) |
+| Генератор | Hugo extended ≥ 0.140 (проект собран на 0.172.2) |
 | Контент | Markdown + YAML в `content/` и `data/` |
 | Стили | SCSS через Hugo Pipes (`css.Sass`), один файл, `brew install dart-sass` |
 | Скрипты | ванильный ES2020, один бандл (`js.Build`), без фреймворков |
@@ -87,7 +87,7 @@ task docker:shell    # shell с тулчейном
 
 | Стадия | Что внутри | Назначение |
 | --- | --- | --- |
-| `tools` | Hugo extended 0.171.0, Dart Sass, Python + yamllint, Node 22, lychee, Task | `hugo server`, ручные проверки, `task` |
+| `tools` | Hugo extended 0.172.2, Dart Sass, Python + yamllint, Node 22, lychee, Task | `hugo server`, ручные проверки, `task` |
 | `builder` | `tools` + исходники → `bash scripts/build.sh dist` | сборка основного сайта и городов |
 | `test` | `builder` + Chromium | прогон проверок `ci.yml`, Lighthouse |
 | `nginx` (по умолчанию) | `nginx:stable-alpine` + `dist/` + `docker/nginx.conf` | финальный образ |
@@ -123,38 +123,48 @@ content/
   catalog/_index.md            каталог (две коллекции-силуэта)
   catalog/classic/             коллекция «Классическая рубашка»
     _index.md                  страница коллекции
-    olive/index.md             карточка модели «Олива»
-    chestnut/index.md          карточка модели «Каштан»
+    arabica/index.md           карточка модели «Арабика»
+    iceberg/index.md           карточка модели «Айсберг»
+    lagoon/index.md            карточка модели «Лагуна»
+    malachite/index.md         карточка модели «Малахит»
+    onyx/index.md              карточка модели «Оникс»
+    skyace/index.md            карточка модели «Небесный лёд»
   catalog/long/                коллекция «Удлинённая рубашка»
     _index.md                  страница коллекции
-    nutmeg/index.md            карточка модели «Мускатный орех»
-    forest-moss/index.md       карточка модели «Лесной мох»
+    flat-white/index.md        карточка модели «Флэт Уайт»
   delivery/index.md            доставка и возврат
   faq/index.md                 вопросы и ответы (front matter `faq`)
   offer/index.md               публичная оферта (редакция от 02.12.2026)
   privacy/index.md             политика ПД (редакция от 24.11.2026)
 data/
   contacts.yaml                каналы связи и ссылки
-  sizes.yaml                   размерная сетка
+  sizes.yaml                   размерная сетка 54–74 (11 строк)
   fabrics.yaml                 три типа ткани для блока «Ткани и качество»
   benefits.yaml                преимущества на главной
-  steps.yaml                   «как это работает»
+  steps.yaml                   шаги блока «Как заказать»
+  home.yaml                    общие тексты главной (основной сайт и города)
   reviews.yaml                 отзывы (только consent: true)
 layouts/
   _default/{baseof,single,list}.html
+  _default/_markup/render-link.html  render hook ссылок (tel:/mailto: через safeURL)
+  city/single.html             страницы городского мини-сайта
   index.html                   14 блоков главной
   404.html
   robots.txt
   partials/                    head, header, footer, breadcrumbs, cta,
                                contact-buttons, sticky-cta, cookie-banner,
-                               model-card, size-table, faq, reviews, seo-jsonld
+                               model-card, fabric-card, size-table, faq, reviews,
+                               seo-jsonld, og-image, lcp-image, responsive-img,
+                               cdn-url, home-hero, home-sections, city-home,
+                               city-switcher, city-data, product-data, phone
   shortcodes/                  note, quote, figure, cta
 assets/
   scss/                        токены, база, сетка, компоненты, утилиты
-  js/                          main, consent (Метрика после согласия), filters
+  js/                          main, consent (Метрика после согласия), ecommerce, filters
   photo/                       фото для страниц вне бандлов: photo/hero.jpg на главной
-archetypes/                    шаблоны новых страниц: default, model, collection
+archetypes/                    шаблоны новых страниц: default, model, collection, city
 static/favicon.svg
+static/og/og-cover.jpg         общее OG-превью 1200×630 (копия hero главной)
 static/.htaccess               Apache-конфиг основного сайта и городов (заголовки, кэш, 404)
 deploy/nginx.conf              конфиг хостинга (nginx)
 deploy/cdn.htaccess            Apache-конфиг CDN-хоста (CORS + кэш)
@@ -163,17 +173,18 @@ compose.yaml                   compose: site (nginx), test (проверки), t
 docker/nginx.conf              контейнерный конфиг nginx (HTTP-only, те же map/301)
 docker/site-common.conf        общие настройки серверов: заголовки, gzip, кэш, 404
 docker/check.sh                проверки в контейнере по шагам ci.yml
-.lighthouserc.cjs              конфиг Lighthouse CI (главная, каталог, карточки)
+.lighthouserc.cjs              конфиг Lighthouse CI (разделы, карточки, Москва и Екатеринбург)
 .htmlvalidate.json             правила html-validate
 scripts/check_og.py            валидатор OG-разметки в собранном public/
-scripts/build.sh               мультисборка: основной сайт + городские поддомены
+scripts/build.sh               мультисборка: основной сайт + 16 городских поддоменов + CDN-набор
+scripts/build_cities_json.py   список городов для CDN и переключателя (cities.json)
 scripts/run-city.sh            локальный городской сайт с live-reload (hugo server)
 scripts/deploy.sh              раскладка релиза по виртуальным хостам (www-симлинки), SINGLE_HOST — dev-стенд
 scripts/list_domains.py        домены из alias.stilgrad.md (--column main — канонические)
 scripts/sync_city_domains.py   сверка data/cities.yaml с alias.stilgrad.md
 alias.stilgrad.md              таблица городов и доменов — источник истины
 city-config/<code>.toml        конфиг городской сборки: baseURL + cityCode
-city-content/<code>/           городской мини-сайт: лендинг, доставка, каталог, вопросы
+city-content/<code>/           городской мини-сайт: лендинг, доставка и примерка, вопросы (каталог общий — из content/catalog)
 data/cities.yaml               факты по городам: ПВЗ, сроки доставки, подборки моделей
 .github/workflows/             ci.yml, deploy.yml, dev.yml, links.yml
 .editorconfig                  отступы и кодировка для редакторов
@@ -184,7 +195,7 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 1. Создать коллекцию (если новая): `hugo new content --kind collection catalog/<collection-slug>/_index.md` (подставит поля коллекции из `archetypes/collection.md`).
 2. Создать карточку из архетипа: `hugo new content --kind model catalog/<collection-slug>/<model-slug>/index.md` (подставит все поля модели) или скопировать одну из существующих моделей в коллекции.
 3. Положить изображения рядом (`cover.webp` первым кадром, затем `01.webp`, `02.webp`).
-4. Заполнить `title`, `article`, `color_name`, `color_hex`, `price`, `sizes`, `fabric`, `fabric_id` (для трёх базовых тканей из `data/fabrics.yaml`), `length_cm`, `care`, `details`, `images[].alt`. Проценты в составе — слитно: `97% хлопок, 3% эластан`.
+4. Заполнить `title`, `article`, `color_name`, `color_hex`, `price`, `status`, `fit`, `sizes` (54–74), `fabric_id` (для трёх базовых тканей из `data/fabrics.yaml`), `details`, `images[].alt`. По желанию — `fabric`, `density`, `care`, `length_cm`: если пусто, состав и уход берутся из `data/fabrics.yaml` по `fabric_id`, длина — из таблицы размеров. Проценты в составе — слитно: `97% хлопок, 3% эластан`.
 5. Запустить `hugo server` — модель появится на главной и в каталоге без правки шаблонов.
 
 Пока изображений нет, карточка показывает цветной плейсхолдер — вёрстка не ломается.
@@ -249,7 +260,7 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 
 ## Что заполнить до запуска
 
-> Проверка по фактическому коду и данным на 28.11.2026.
+> Проверка по фактическому коду и данным на 14.12.2026.
 > Легенда: ✅ готово · 🟡 частично · ⛔ не сделано / заблокировано.
 
 | Параметр | Где | Статус |
@@ -257,15 +268,18 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 | Домен и `baseURL` | `hugo.toml` | ✅ `https://stilgrad.ru/` |
 | `noindex = true` → `false` | `hugo.toml` | ⛔ всё ещё `true` — снять перед публикацией |
 | Номер счётчика Метрики | `hugo.toml` → `params.metrikaId` | ✅ `114730476` |
-| ОГРНИП, e-mail | `hugo.toml` → `params` | 🟡 ОГРНИП/ИНН/телефон заполнены; `params.email` пуст — e-mail есть только в `data/contacts.yaml` и юртекстах |
-| Telegram, MAX, Wildberries, e-mail | `data/contacts.yaml` | 🟡 Telegram (`t.me/MargaritaChistova`), Wildberries и e-mail заполнены; MAX пуст (`todo: true`) — нужна ссылка-приглашение `max.ru/u/…`, по номеру +7 (912) 226-50-77 она не строится |
+| Цели Метрики (6 шт.) | интерфейс Метрики | 🟡 счётчик задан, цели (`click_tg`, `click_vk`, `click_wa`, `click_max`, `model_cta`, `scroll_75`) не заведены |
+| Реквизиты ИП: ОГРНИП, ИНН, телефон, e-mail | `hugo.toml` → `params` | ✅ ОГРНИП `317665800159760`, ИНН `665812055864`, телефон и e-mail `stilgrad@gmail.com` заполнены и выводятся в футере, оферте и политике |
+| Адрес ИП | `content/privacy`, `/offer`, `/delivery` | 🟡 указан только в политике ПД (`Екатеринбург, ул. Академика Сахарова, 29/4`) — подтвердить и продублировать в оферте, доставке и футере |
+| Telegram, VK, WhatsApp, Wildberries, e-mail | `data/contacts.yaml` | 🟡 Telegram (`t.me/MargaritaChistova`), VK, WhatsApp, Wildberries и e-mail заполнены; MAX пуст (`todo: true`) — нужна ссылка-приглашение `max.ru/u/…`, по номеру +7 (912) 226-50-77 она не строится |
 | Обмеры 54–74 | `data/sizes.yaml` | ✅ заполнены все размеры 54–74 (11 строк, полуобхват); строки 72 и 74 — расчётные |
-| Фото съёмки | `content/**/`, `static/images/` | 🟡 59 фото у 7 моделей (cover + галереи); `static/images/` не используется; финал съёмки (M3) подтвердить |
+| Фото съёмки | `content/**/` | 🟡 59 фото у 7 моделей (cover + галереи) и hero; финал съёмки (M3) подтвердить |
 | OG-превью 1200×630 | `static/og/og-cover.jpg` | ✅ есть (копия `assets/photo/hero.jpg`, 1200×630 JPEG); `check_og.py --strict` — 0 предупреждений |
-| Юридические тексты | `content/offer`, `content/privacy`, `content/delivery` | ✅ политика — редакция от 24.11.2026; оферта — утверждённая редакция от 02.12.2026; доставка — готова |
+| Юридические тексты | `content/offer`, `content/privacy`, `content/delivery` | 🟡 политика — редакция от 24.11.2026, оферта — утверждённая редакция от 02.12.2026, доставка согласована с офертой; проверки юриста и уведомления РКН не было |
+| Отзывы с согласием | `data/reviews.yaml` | ⛔ реальных отзывов нет — блок «Отзывы» на главной не выводится |
 | Городские факты: ПВЗ, сроки, отзывы | `data/cities.yaml` | ⛔ все 16 городов `ready: false`, `pickup_points` пусты |
 | DNS поддоменов и wildcard TLS | панель NetAngels | ⛔ вне кода: wildcard `*.stilgrad.ru` — 16 канонических хостов, 24 алиаса и CDN-хост `cdn.stilgrad.ru` |
-| Подтверждение прав в Вебмастере | `static/` | ⛔ файла подтверждения Яндекса нет |
+| Подтверждение прав в Вебмастере | `static/` или DNS | ⛔ файла подтверждения Яндекса нет; подтверждение — DNS-записью или HTML-файлом в `static/` |
 
 ## Changelog
 
@@ -280,12 +294,13 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 
 ## Примечания
 
+- Версия Hugo — 0.172.2: зафиксирована в `Dockerfile` (`ARG HUGO_VERSION`) и во всех workflow (`ci.yml`, `deploy.yml`, `dev.yml`, `links.yml`); локально нужна та же версия. Перед обновлением генератора смотрите `WARN deprecated` в выводе сборки — в 0.172.2 их нет.
 - Сборка использует Dart Sass (транспилер по умолчанию в Hugo 0.169): локально нужен бинарник `sass`, в CI — шаг `dart sass` (`dw-labs-org/dart-sass-gha`) во всех workflow со сборкой. Без него сборка падает с `no Dart Sass binary found in $PATH`.
 - Шрифты пока системные: самохостинг woff2 (Cormorant Garamond + Inter) — задача этапа M4.
-- CI (`ci.yml`) собирает сайт на каждый push и PR, проверяет YAML и front matter, обязательные поля моделей, OG-разметку (`scripts/check_og.py`) и валидность HTML (`html-validate@11.21.1`, блокирующий шаг); Lighthouse CI подключён и тоже блокирующий. Проверки ссылок в `ci.yml` нет: lychee ходит по уже развёрнутым доменам, для push/PR это ложные падения — см. `links.yml`.
+- CI (`ci.yml`) собирает сайт на каждый push и PR (`scripts/build.sh`: основной сайт + 16 городов + CDN-набор), проверяет YAML и front matter, обязательные поля моделей, городские данные и сборки (`data/cities.yaml`, `scripts/sync_city_domains.py`, `cities.json`, наличие городов и CDN-набора), OG-разметку (`scripts/check_og.py --strict`) и валидность HTML (`html-validate@11.21.1`, блокирующий шаг). Lighthouse CI запускается там же, но пороги у него `warn` — сборку не блокирует. Проверки ссылок в `ci.yml` нет: lychee ходит по уже развёрнутым доменам, для push/PR это ложные падения — см. `links.yml`.
 - `html-validate` запускается через `npx` и требует Node ≥ 22.22 (в CI нужная версия ставится шагом `actions/setup-node`). Сам сайт по-прежнему собирается Hugo без Node; локальный прогон — `task test:validate`.
-- Lighthouse CI (`.lighthouserc.cjs`) собирает список URL из готового `public/`: главная, корень каталога, по одной карточке из каждой коллекции (`/catalog/<collection>/<model>/`) и городские лендинги Москвы и Екатеринбурга (`/cities/moscow/`, `/cities/ekb/`, константа `CITY_URL_CODES`). Модели можно добавлять, удалять и переименовывать без правки конфига. Полный обход всех страниц сборки — `LHCI_ALL_PAGES=1 npx --yes @lhci/cli@0.14.0 autorun` (в разы дольше). Аудиты `is-on-https` и `redirects-http` пропущены (`collect.settings.skipAudits`) и отключены в `assert` (`"off"`): в CI сайт отдаётся по `http://localhost`, проверки HTTPS к нему неприменимы. Локально: `hugo --minify --gc && npx --yes @lhci/cli@0.14.0 autorun` (нужен установленный Chrome).
-- Деплой — отдельный workflow `deploy.yml`: запускается по `workflow_run` после успешного прогона `ci` на `main` (и вручную через `workflow_dispatch`). Нужны секреты `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS` и переменная `SITE_BASE_URL`. На хостинге каждый виртуальный хост — отдельный каталог в домашней директории SSH-пользователя (`stilgrad.ru/`, `moscow.stilgrad.ru/`, …): `scripts/deploy.sh` кладёт релиз в `<host>/releases/<RELEASE>`, атомарно переключает `<host>/www` и делает `touch <host>/reload`. Шаг деплоя неинтерактивный: ssh без запросов пароля и подтверждений, с таймаутами — при неверном ключе или `known_hosts` он падает сразу с сообщением «Нет доступа по SSH к …», а не висит в логе. Хранятся 5 последних релизов; откат — вручную переключить `www` на предыдущий релиз: `ssh … "ln -sfn releases/<старый-ts> <host>/www"`.
+- Lighthouse CI (`.lighthouserc.cjs`) собирает список URL из готового `public/`: главная, корень каталога, по одной карточке из каждой коллекции (`/catalog/<collection>/<model>/`) и городские лендинги Москвы и Екатеринбурга (`/cities/moscow/`, `/cities/ekb/`, константа `CITY_URL_CODES`). Модели можно добавлять, удалять и переименовывать без правки конфига. Полный обход всех страниц сборки — `LHCI_ALL_PAGES=1 npx --yes @lhci/cli@0.16.x autorun` (в разы дольше). Аудиты `is-on-https` и `redirects-http` пропущены (`collect.settings.skipAudits`) и отключены в `assert` (`"off"`): в CI сайт отдаётся по `http://localhost`, проверки HTTPS к нему неприменимы. Локально: `hugo --minify --gc && npx --yes @lhci/cli@0.16.x autorun` (нужен установленный Chrome).
+- Деплой — отдельный workflow `deploy.yml`: запускается по `workflow_run` после успешного прогона `ci` на `main` (и вручную через `workflow_dispatch`). Нужны секреты `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS` и переменные `SITE_BASE_URL`, `CDN_BASE_URL`, `CDN_HOST`. На хостинге каждый виртуальный хост — отдельный каталог в домашней директории SSH-пользователя (`stilgrad.ru/`, `moscow.stilgrad.ru/`, …): `scripts/deploy.sh` кладёт релиз в `<host>/releases/<RELEASE>`, атомарно переключает `<host>/www` и делает `touch <host>/reload`. Шаг деплоя неинтерактивный: ssh без запросов пароля и подтверждений, с таймаутами — при неверном ключе или `known_hosts` он падает сразу с сообщением «Нет доступа по SSH к …», а не висит в логе. Хранятся 5 последних релизов; откат — вручную переключить `www` на предыдущий релиз: `ssh … "ln -sfn releases/<старый-ts> <host>/www"`.
 - Dev-стенд — workflow `dev.yml`: каждый коммит в ветку открытого PR (события `opened`, `synchronize`, `reopened`, `ready_for_review`) и ручной запуск выкатывают ветку на `https://dev.stilgrad.ru`. Это отдельный виртуальный хост того же хостинга — каталог `~/dev.stilgrad.ru` с той же схемой релизов (`releases/<RELEASE>` + симлинк `www`, см. `scripts/deploy.sh`), поэтому нужны ровно те же секреты (`SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS`); переменные `DEV_HOST` и `DEV_SITE_BASE_URL` переопределяют хост и `baseURL` (по умолчанию `dev.stilgrad.ru` и `https://dev.stilgrad.ru/`). Собирается только основной сайт (`hugo --minify --baseURL … --destination dist`): медиа генерируется прямо в сборке и раздаётся с dev-хоста, поэтому превью не зависит от прод-CDN и показывает новые фото; города не собираются — их поддомены живут только на проде. `HUGO_PARAMS_NOINDEX=true` форсирует `noindex` независимо от `hugo.toml`, так что стенд закрыт от индексации даже после снятия `noindex` перед запуском; `HUGO_PARAMS_METRIKAID` в сборке пустой — визиты превью не попадают в статистику Метрики прода. Деплой — режим `SINGLE_HOST=dev.stilgrad.ru scripts/deploy.sh <RELEASE> dist`: весь `dist` раскладывается в один хост, совпадение `SINGLE_HOST` с `APEX_HOST`/`CDN_HOST` прерывает запуск. Стенд один на все ветки (последний выкаченный коммит; `concurrency: deploy-dev` с `cancel-in-progress`), какая ветка живёт сейчас — видно на `/dev-stand.json`; хранятся 2 последних релиза.
 - `links.yml` — ручная проверка ссылок (`lychee` + issue-репорт): Actions → Links → Run workflow, плюс ночной прогон по расписанию. Собирает сайт тем же шагом `dart sass` и проверяет внешние адреса и городские поддомены, которые отвечают только после деплоя; в блокирующий `ci.yml` не входит.
 
