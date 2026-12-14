@@ -23,7 +23,7 @@
     {{- with $img }}
     {{ partial "responsive-img.html" (dict "img" . "sizes" "(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw" "alt" $alt) }}
     {{- else }}
-    <span class="card-model__swatch" style="background-color: {{ $.Params.color_hex | default "#DED3C4" }}" aria-hidden="true"></span>
+    <span class="card-model__swatch" style="background-color: {{ $.Params.color_hex | default "#93B5BF" }}" aria-hidden="true"></span>
     <span class="visually-hidden">{{ $alt }}</span>
     {{- end }}
     {{- with .Params.badge }}

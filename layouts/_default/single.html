@@ -24,7 +24,7 @@
       {{- with partial "lcp-image.html" . }}
       {{ partial "responsive-img.html" (dict "img" .img "sizes" .sizes "alt" .alt "class" "model__cover" "eager" true) }}
       {{- else }}
-      <div class="model__placeholder" style="background-color: {{ .Params.color_hex | default "#DED3C4" }}" aria-hidden="true"></div>
+      <div class="model__placeholder" style="background-color: {{ .Params.color_hex | default "#93B5BF" }}" aria-hidden="true"></div>
       <p class="model__placeholder-note">Фото модели появятся после съёмки.</p>
       {{- end }}
       {{- range after 1 (.Params.images | default (slice)) }}
