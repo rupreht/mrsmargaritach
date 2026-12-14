@@ -14,8 +14,9 @@
 #   $DEST/cities/<code>/   — <code>.stilgrad.ru: полный каталог + городские страницы
 #   $DEST/cdn/             — CDN-набор: catalog/, photo/, cities.json
 #
-# Городская сборка монтирует общий content/catalog рядом с city-content/<code>
-# (одинаковая структура каталога на всех сайтах) и читает layouts/assets/data
+# Городская сборка монтирует общие content/catalog и content/about рядом с
+# city-content/<code> (одинаковая структура каталога и страница «О бренде» на
+# всех сайтах) и читает layouts/assets/data
 # общие. Медиа (catalog/, photo/) генерируется один раз и публикуется только на CDN;
 # все хосты ссылаются на него абсолютными URL (MEDIA_BASE_URL).
 set -euo pipefail
@@ -79,6 +80,9 @@ for code in $CITY_CODES; do
   [[module.mounts]]
     source = "content/catalog"
     target = "content/catalog"
+  [[module.mounts]]
+    source = "content/about"
+    target = "content/about"
   [[module.mounts]]
     source = "assets"
     target = "assets"

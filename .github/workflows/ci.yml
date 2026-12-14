@@ -147,6 +147,7 @@ jobs:
             # Полный каталог на каждом городе — одинаковая структура на всех сайтах.
             test -f "public/cities/$code/catalog/index.html"
             test -f "public/cities/$code/catalog/classic/index.html"
+            test -f "public/cities/$code/about/index.html"
           done
           echo "Городские сборки и CDN-набор на месте"
 
