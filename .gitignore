@@ -19,3 +19,7 @@ resources/
 # Python
 __pycache__/
 *.pyc
+
+# graphify (локальный граф знаний)
+graphify-out/
+graphify-out/
