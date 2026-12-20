@@ -39,7 +39,7 @@
 | ID | Решение | Статус | Факт / что осталось |
 | --- | --- | --- | --- |
 | D-1 | Hugo extended ≥ 0.140, Markdown + data | ✅ | 0.172.2 (CI, Dockerfile, README), контент в `content/` и `data/` |
-| D-2 | Хостинг в РФ, nginx, rsync-деплой | ✅ | `deploy/nginx.conf` (плюс Apache-вариант `static/.htaccess` и `deploy/cdn.htaccess`), `deploy.yml` (workflow_run после зелёного `ci` на `main`), мультихостовый `scripts/deploy.sh` (`<host>/releases/<RELEASE>` + симлинк `www`) |
+| D-2 | Хостинг в РФ, nginx, rsync-деплой | ✅ | `deploy/nginx.conf` (плюс Apache-вариант `static/.htaccess` и `deploy/cdn.htaccess`), `deploy.yml` (публикация GitHub Release; коммит тега проверяется на зелёный `ci`), мультихостовый `scripts/deploy.sh` (`<host>/releases/<RELEASE>` + симлинк `www`) |
 | D-3 | Без корзины и онлайн-оплаты | ✅ | корзины и платёжных сценариев в коде нет |
 | D-4 | Без форм сбора ПД, deep-links в 4 мессенджера | 🟡 | `<form>` на сайте нет; Telegram (`t.me/MargaritaChistova`), VK и WhatsApp заполнены; MAX ждёт ссылку-приглашение в `data/contacts.yaml` |
 | D-5 | Метрика + Вебвизор после согласия | ✅ | `assets/js/consent.js`, загрузка только после «Принять»; `metrikaId = 114730476` |
@@ -189,7 +189,7 @@
 | html-validate по сборке | ✅ | 14.12 — 0 ошибок по 234 страницам `dist/`, `continue-on-error` снят; локально `task test:validate` |
 | lychee, падение при 404 | ✅ | `links.yml` — ручной `workflow_dispatch` (+ ночной cron) с issue-репортом; из `ci.yml` шаг убран: проверяет уже развёрнутые домены |
 | Lighthouse CI: главная, каталог, по карточке из коллекции | 🟡 | в `ci.yml` (`@lhci/cli`), `.lighthouserc.cjs` строит URL из сборки: 7 разделов, по карточке из каждой коллекции, городские лендинги Москвы и Екатеринбурга; полный обход — `LHCI_ALL_PAGES=1`; пороги `warn` — сборку не блокирует |
-| `deploy.yml`: мультихост-деплой | ✅ | `workflow_run` после зелёного `ci` на `main` + `workflow_dispatch`; `SITE_BASE_URL`, `CDN_BASE_URL`, `CDN_HOST`; rsync → `<host>/releases/<RELEASE>`, атомарный `www`, prune, `touch reload` |
+| `deploy.yml`: мультихост-деплой | ✅ | `release: published` + `workflow_dispatch` с тегом; checkout коммита тега и проверка успешного `ci` для него; `SITE_BASE_URL`, `CDN_BASE_URL`, `CDN_HOST`; rsync → `<host>/releases/<тег>-<UTC-время>`, атомарный `www`, prune, `touch reload` |
 | Медиа только на CDN | ✅ | `scripts/deploy.sh` исключает изображения из основного и городских хостов; `cdn.stilgrad.ru` получает `catalog/`, `photo/`, `cities.json` |
 | Dev-стенд `dev.stilgrad.ru` | ✅ | `dev.yml` на события PR и вручную: только основной сайт, `HUGO_PARAMS_NOINDEX=true`, пустой `HUGO_PARAMS_METRIKAID`, `SINGLE_HOST` в `deploy.sh`, `/dev-stand.json`, `KEEP_RELEASES=2` |
 | Хранение 5 последних релизов | ✅ | `KEEP_RELEASES`, prune в том же шаге (на dev — 2) |
