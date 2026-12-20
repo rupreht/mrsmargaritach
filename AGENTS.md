@@ -129,6 +129,11 @@ CI (`.github/workflows/ci.yml`) — это и есть тестовый набо
   адрес ИП, 6 целей Метрики, юрпроверка, ККТ и т. п.).
 - `.clinerules/characteristics.md` — таблица «артикул → названия цветов» для
   карточек; `.clinerules/frontend-coding.md` — исходные правила выполнения и git.
+- **OpenSpec**: проектный root — `openspec/` (`specs/` — текущее поведение,
+  `changes/` — планируемые изменения, `changes/archive/` — архив). Конфиг и правила
+  артефактов — `openspec/config.yaml` (все артефакты и сценарии на русском).
+  Маршрутизация по шагам жизненного цикла — через скиллы `openspec-*`
+  (propose → apply → verify → archive). Проверка: `openspec list`, `openspec doctor`.
 - **Граф знаний (graphify)**: `graphify-out/graph.json` (в `.gitignore`, локальный).
   Вопросы об архитектуре, связях файлов и контента сначала задавай графу:
   `graphify query "<вопрос>"` (или MCP-инструменты `graphify_mcp`), затем точечный
