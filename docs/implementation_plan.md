@@ -526,13 +526,14 @@ seo:
 
 Проверка ссылок (`lychee`) вынесена в отдельный `links.yml`: ручной запуск и ночной cron, отчёт — в issue. В `ci.yml` она не входит, потому что ходит по уже развёрнутым доменам и даёт ложные падения на push/PR.
 
-**`deploy.yml` (только `main`):**
+**`deploy.yml` (релизы):**
 
-1. Запуск по `workflow_run` после зелёного `ci` на `main` и вручную (`workflow_dispatch`).
-2. Сборка `scripts/build.sh dist "$SITE_BASE_URL"` с `MEDIA_BASE_URL = vars.CDN_BASE_URL`.
-3. `scripts/deploy.sh <RELEASE> dist`: один релиз раскладывается на виртуальные хосты — основной сайт (`stilgrad.ru`), 16 городов (`<code>.stilgrad.ru`) и CDN (`cdn.stilgrad.ru`).
-4. На каждом хосте: `rsync` в `<host>/releases/<RELEASE>/`, атомарное переключение симлинка `www`, удаление старых релизов (`KEEP_RELEASES=5`), `touch <host>/reload` — маркер перезагрузки nginx. Изображения (WebP/JPG/PNG) на основной и городские хосты не заливаются — они на CDN.
-5. Секреты: `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS`; переменные `SITE_BASE_URL`, `CDN_BASE_URL`, `CDN_HOST`. ssh вызывается неинтерактивно (`BatchMode`, `ConnectTimeout`, `ServerAlive*`), `RSYNC_TIMEOUT` обрывает залипшую передачу.
+1. Запуск по публикации GitHub Release (`release: types: [published]`) и вручную (`workflow_dispatch` с тегом в поле `tag` или выбранным тегом в «Use workflow from»; запуск по ветке отклоняется). Checkout — коммит тега (`refs/tags/<tag>`), тег проверяется на безопасные символы.
+2. Проверка через GitHub API (`actions: read`), что для коммита тега есть успешный прогон `ci.yml` (push в `main`): релиз с непроверенным коммитом не выкатывается.
+3. Сборка `scripts/build.sh dist "$SITE_BASE_URL"` с `MEDIA_BASE_URL = vars.CDN_BASE_URL`.
+4. `scripts/deploy.sh <RELEASE> dist`, где `RELEASE` = `<тег>-<UTC-время>` (например, `0.1.2-20261220183000`): один релиз раскладывается на виртуальные хосты — основной сайт (`stilgrad.ru`), 16 городов (`<code>.stilgrad.ru`) и CDN (`cdn.stilgrad.ru`).
+5. На каждом хосте: `rsync` в `<host>/releases/<RELEASE>/`, атомарное переключение симлинка `www`, удаление старых релизов (`KEEP_RELEASES=5`), `touch <host>/reload` — маркер перезагрузки nginx. Изображения (WebP/JPG/PNG) на основной и городские хосты не заливаются — они на CDN. Повторный деплой того же тега создаёт новый каталог и не меняет активный релиз до переключения `www`.
+6. Секреты: `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS`; переменные `SITE_BASE_URL`, `CDN_BASE_URL`, `CDN_HOST`. ssh вызывается неинтерактивно (`BatchMode`, `ConnectTimeout`, `ServerAlive*`), `RSYNC_TIMEOUT` обрывает залипшую передачу.
 
 **`dev.yml` (dev-стенд).** Каждый коммит в ветку открытого PR и ручной запуск выкатывают ветку на `https://dev.stilgrad.ru`: собирается только основной сайт, `HUGO_PARAMS_NOINDEX=true` и пустой `HUGO_PARAMS_METRIKAID` (превью не попадает в статистику прода), деплой — `SINGLE_HOST=dev.stilgrad.ru` (весь `dist` с медиа в один хост; совпадение с прод-хостами прерывает запуск). Стенд один на все ветки (`concurrency: deploy-dev`), хранится 2 релиза, `/dev-stand.json` показывает выкаченную ветку, коммит и запуск.
 

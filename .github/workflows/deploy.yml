@@ -1,16 +1,21 @@
 name: deploy
 
 on:
-  # Деплой запускается только после успешного прогона ci на main
-  # (двухступенчатая схема, без вызова deploy из ci.yml).
-  workflow_run:
-    workflows: [ci]
-    types: [completed]
-    branches: [main]
+  # Деплой запускается публикацией GitHub Release: тег релиза (например, 0.1.2)
+  # и есть версия, которая выкатывается на все виртуальные хосты.
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Тег релиза (например, 0.1.2); пусто — выбранный тег в «Use workflow from»"
+        required: false
+        type: string
 
 permissions:
   contents: read
+  # Проверка, что коммит релиза прошёл ci (читаем прогоны Actions).
+  actions: read
 
 concurrency:
   group: deploy-production
@@ -27,15 +32,69 @@ env:
 
 jobs:
   deploy:
-    # Только реальный push в main с зелёным ci либо ручной запуск.
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - name: Определить тег релиза
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          REF: ${{ github.ref }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT_NAME:-}" = "release" ]; then
+            TAG="${RELEASE_TAG:-}"
+            CHECKOUT_REF="refs/tags/${RELEASE_TAG:-}"
+          elif [ -n "${INPUT_TAG:-}" ]; then
+            TAG="$INPUT_TAG"
+            CHECKOUT_REF="refs/tags/$INPUT_TAG"
+          elif [ "${REF_TYPE:-}" = "tag" ]; then
+            TAG="${REF_NAME:-}"
+            CHECKOUT_REF="${REF:-}"
+          else
+            echo "Ручной запуск возможен только для тега: укажите inputs.tag или выберите тег в «Use workflow from»" >&2
+            exit 1
+          fi
+          # Тег попадает в имя каталога релиза на хостинге (releases/<RELEASE>),
+          # поэтому допускаем только безопасные символы версии.
+          case "$TAG" in
+            ''|.*|-*|*..*|*[!0-9A-Za-z._-]*)
+              echo "Недопустимое имя тега релиза: '$TAG' (ожидается версия вроде 0.1.2 или v0.1.2)" >&2
+              exit 1
+              ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "checkout_ref=$CHECKOUT_REF" >> "$GITHUB_OUTPUT"
+          echo "Релиз: $TAG ($CHECKOUT_REF)"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Собираем и выкатываем именно коммит тега релиза, а не вершину main.
+          ref: ${{ steps.release.outputs.checkout_ref }}
+
+      - name: Проверка, что коммит релиза прошёл ci
+        # Раньше деплой запускался только после зелёного ci на main. Теперь
+        # триггер — релиз, поэтому проверяем прогон ci для коммита тега сами:
+        # релиз с непроверенным коммитом не выкатывается.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHA=$(git rev-parse HEAD)
+          API="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&event=push&per_page=100"
+          OK=$(gh api "$API" --jq \
+            '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")] | length')
+          if [ "${OK:-0}" -lt 1 ]; then
+            echo "Для коммита $SHA нет успешного прогона ci (push в main) — релиз не выкатывается." >&2
+            gh api "$API" --jq \
+              '.workflow_runs[] | "\(.head_branch) \(.status)/\(.conclusion) \(.html_url)"' >&2 || true
+            exit 1
+          fi
+          echo "ci для коммита $SHA: success"
 
       - name: dart sass
         uses: dw-labs-org/dart-sass-gha@d5c4c43545a79eaaa11cb4ec8363462702346184 # v1.0.1
@@ -67,13 +126,16 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_KEY }}
 
-      - name: Deploy release to all virtual hosts
+      - name: Deploy release ${{ steps.release.outputs.tag }}
         # Раскладка по хостам: <host>/releases/<RELEASE> + www -> releases/<RELEASE>,
         # prune старых релизов и touch <host>/reload. Логика — в scripts/deploy.sh.
+        # RELEASE = <тег>-<UTC-время>: по каталогу видно версию, а повторный запуск
+        # того же тега публикует в новый каталог, не трогая активный релиз.
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           CDN_HOST: ${{ vars.CDN_HOST }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
-          RELEASE=$(date -u +%Y%m%d%H%M%S)
+          RELEASE="${RELEASE_TAG}-$(date -u +%Y%m%d%H%M%S)"
           bash scripts/deploy.sh "$RELEASE" dist
