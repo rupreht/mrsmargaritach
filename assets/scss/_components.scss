@@ -983,6 +983,10 @@
   margin: 0;
 }
 
+.site-footer__statement + .site-footer__statement {
+  margin-top: var(--space-2);
+}
+
 .site-footer__title {
   font-family: var(--font-body);
   font-size: 0.8125rem;
