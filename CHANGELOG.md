@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **`og:image` и `Organization.image` отдавали 404 на всех хостах**: `scripts/deploy.sh` исключает из основного и городских хостов изображения по расширениям (`MEDIA_EXCLUDES`: `*.jpg`, `*.jpeg`, `*.png`, `*.webp`, …), потому что медиа живёт на CDN. Под эти исключения попадало и единственное изображение, которое нужно на самих хостах — общее OG-превью `static/og/og-cover.jpg` (`ogImageDefault`, 1200×630 JPG, добавлено в 0.1.1): в сборке оно есть на каждом хосте (`og/og-cover.jpg`), но на прод не уезжало, и `https://stilgrad.ru/og/og-cover.jpg` (и на 16 городских поддоменах) возвращал 404 — ломались превью в соцсетях и `Organization.image` в JSON-LD. В `deploy_site` (`scripts/deploy.sh`) перед исключениями добавлено `rsync --include "/og/og-cover.jpg"` (первое совпавшее правило побеждает); медиа `catalog/`/`photo/` по-прежнему уходят только на CDN, а в режиме `SINGLE_HOST` (dev-стенд) ничего не изменилось. Документация синхронизирована: `README.md` (описание `scripts/deploy.sh`), `docs/implementation_checklist.md` (строка «Медиа только на CDN»). Проверено: локальный прогон rsync с теми же флагами и исключениями на копии `dist` для основного сайта и города Москва — `og/og-cover.jpg` передан, `catalog/**/*.webp` и `photo/*` исключены, HTML-страницы `catalog/` на месте; после деплоя `https://stilgrad.ru/og/og-cover.jpg` и `https://moscow.stilgrad.ru/og/og-cover.jpg` — 200, `image` в JSON-LD ведёт на живой файл.
+
 ## [0.2.3] — 2026-12-22
 
 ### Fixed

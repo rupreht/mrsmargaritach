@@ -137,6 +137,11 @@ deploy_site() {
   # --checksum: сравниваем содержимое, а не время изменения: пересборка того же
   # тега даёт новые mtime, но идентичные файлы не перезаливаются и не трогаются.
   local -a rsync_args=(-az --checksum --stats "--timeout=$RSYNC_TIMEOUT" -e "$RSYNC_SSH")
+  # Общее OG-превью static/og/og-cover.jpg (og:image, Organization.image) —
+  # единственная картинка, которая нужна на самих хостах. Include идёт до
+  # исключений по расширениям: иначе файл выкидывается из раскладки и
+  # og:image на хостах отдаёт 404 (медиа catalog/photo остаются только на CDN).
+  rsync_args+=(--include "/og/og-cover.jpg")
   if [ "${#excludes[@]}" -gt 0 ]; then
     local ex
     for ex in "${excludes[@]}"; do
