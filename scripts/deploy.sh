@@ -132,7 +132,9 @@ deploy_site() {
   # --timeout: обрыв «залипшей» передачи с ошибкой вместо бесконечного ожидания;
   # --stats: в логе видно, сколько реально передано на хост (диагностика медленного
   # деплоя без спама --progress по каждому файлу).
-  local -a rsync_args=(-az --delete --stats "--timeout=$RSYNC_TIMEOUT" -e "$RSYNC_SSH")
+  # Без --delete: на хост только догружается и перезаписывается изменённое,
+  # ничего не удаляется (лишние файлы могут остаться — чистится новым релизом).
+  local -a rsync_args=(-az --stats "--timeout=$RSYNC_TIMEOUT" -e "$RSYNC_SSH")
   if [ "${#excludes[@]}" -gt 0 ]; then
     local ex
     for ex in "${excludes[@]}"; do
@@ -140,8 +142,8 @@ deploy_site() {
     done
   fi
 
-  # Публикуем в новый каталог, не трогая активный релиз. --delete страхует
-  # от остатков, если релиз с таким именем уже существует.
+  # Публикуем в каталог релиза, не трогая активный релиз. Без --delete:
+  # изменённое перезаписывается, новое дописывается, лишнее не удаляется.
   if ! rsync "${rsync_args[@]}" "$src/" "$SSH_TARGET:$releases_dir/$RELEASE/"; then
     echo "rsync не загрузил $src на $host (release $RELEASE)" >&2
     exit 1
@@ -169,7 +171,7 @@ deploy_site() {
 # проде, а dev-стенд — один.
 if [ -n "${SINGLE_HOST:-}" ]; then
   # Прод-хосты в этом режиме перезаписывать нельзя: в dev-сборке нет городов и
-  # CDN-набора, релиз затёр бы сайт через --delete.
+  # CDN-набора, релиз перезаписал бы файлы боевого сайта.
   if [ "$SINGLE_HOST" = "$APEX_HOST" ] || [ "$SINGLE_HOST" = "$CDN_HOST" ]; then
     echo "SINGLE_HOST=$SINGLE_HOST — это прод-хост, режим одного хоста для него запрещён" >&2
     exit 2
