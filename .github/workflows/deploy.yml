@@ -129,13 +129,12 @@ jobs:
       - name: Deploy release ${{ steps.release.outputs.tag }}
         # Раскладка по хостам: <host>/releases/<RELEASE> + www -> releases/<RELEASE>,
         # prune старых релизов и touch <host>/reload. Логика — в scripts/deploy.sh.
-        # RELEASE = <тег>-<UTC-время>: по каталогу видно версию, а повторный запуск
-        # того же тега публикует в новый каталог, не трогая активный релиз.
+        # RELEASE = тег релиза (например, 0.1.2): каталог релиза на хостинге — сама
+        # версия, без UTC-времени; повторный деплой того же тега пишется в тот же
+        # каталог (rsync --delete). Dev-стенд по-прежнему использует <UTC-время>.
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           CDN_HOST: ${{ vars.CDN_HOST }}
-          RELEASE_TAG: ${{ steps.release.outputs.tag }}
-        run: |
-          RELEASE="${RELEASE_TAG}-$(date -u +%Y%m%d%H%M%S)"
-          bash scripts/deploy.sh "$RELEASE" dist
+          RELEASE: ${{ steps.release.outputs.tag }}
+        run: bash scripts/deploy.sh "$RELEASE" dist
