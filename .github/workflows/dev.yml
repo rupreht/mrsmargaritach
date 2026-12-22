@@ -1,6 +1,5 @@
 name: dev
 
-# Dev-стенд: текущая ветка выкатывается на https://dev.stilgrad.ru.
 # Триггеры — события PR (открытие, новый коммит в ветку PR, повторное открытие,
 # снятие draft) и ручной запуск. Отдельного гейта по ci нет: цель стенда —
 # посмотреть изменения до мержа, а собственная сборка падает, если ветка не
@@ -8,6 +7,17 @@ name: dev
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    # Служебные и скрытые пути (`.github/`, `.clinerules/`, `.gitignore` и т. п.)
+    # сами по себе стенд не пересобирают: положительный `**` берёт все файлы,
+    # negation-шаблоны ниже выкидывают из диффа сегменты, начинающиеся с точки.
+    # Запуск пропускается, только если ВСЕ изменённые файлы PR скрытые.
+    # Ручной `workflow_dispatch` фильтр по путям не ограничивает.
+    paths:
+      - "**"
+      - "!.*"
+      - "!.*/**"
+      - "!**/.*"
+      - "!**/.*/**"
   workflow_dispatch:
 
 permissions:
@@ -21,10 +31,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # dev.stilgrad.ru — отдельный виртуальный хост того же хостинга, что и прод:
-  # каталог ~/dev.stilgrad.ru в домашней директории SSH-пользователя.
-  DEV_HOST: ${{ vars.DEV_HOST || 'dev.stilgrad.ru' }}
-  DEV_BASE_URL: ${{ vars.DEV_SITE_BASE_URL || 'https://dev.stilgrad.ru/' }}
+  DEV_HOST: ${{ vars.DEV_HOST }}
+  DEV_BASE_URL: ${{ vars.DEV_SITE_BASE_URL }}
   DEV_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
   DEV_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   DEV_PR: ${{ github.event.pull_request.number }}
