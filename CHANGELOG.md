@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Dev-стенд не пересобирается из-за документации**: в фильтр `paths` workflow `.github/workflows/dev.yml` добавлены negation-шаблоны `!*.md`, `!docs/**`, `!openspec/**` — PR, где изменены только документация (корневые `README.md`, `AGENTS.md`, `CHANGELOG.md`, `alias.stilgrad.md` и любые другие `*.md` в корне, всё в `docs/` и `openspec/`) или скрытые пути (`.github/`, `.clinerules/`, `.gitignore` и т. п.), больше не запускает выкатку на `dev.stilgrad.ru`. Контент сайта (`content/` — включая `content/about/index.md`, `content/offer/`, `content/privacy/`, — и `city-content/`), шаблоны, ассеты, данные, архетипы и `static/.htaccess` остаются в фильтре — их правки стенд по-прежнему показывает; смешанный PR (документация + контент) тоже запускается. `static/.htaccess` возвращён положительным шаблоном в конце списка: общее исключение скрытых путей `!**/.*` иначе выкидывало Apache-конфиг из сборки сайта. Комментарий в `dev.yml` и описания фильтра в `README.md`, `docs/implementation_plan.md` (2.10) и `docs/implementation_checklist.md` синхронизированы. Проверено: YAML workflow валиден, семантика шаблонов (порядок positive/negative, `dot: true`, положительный шаблон после negation возвращает путь) прогнана через `minimatch@11.0.21` на 12 наборах файлов и на всём списке `git ls-files` — исключаются только скрытые служебные пути, корневые `*.md`, `docs/**` и `openspec/**`; `content/about/index.md`, остальные 75 файлов `content/`, 48 файлов `city-content/`, `layouts/`, `assets/`, `data/`, `static/.htaccess` и смешанные наборы запускают стенд.
+
 ## [0.2.1] — 2026-12-22
 
 ### Changed
