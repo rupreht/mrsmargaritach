@@ -91,8 +91,9 @@ CI (`.github/workflows/ci.yml`) — это и есть тестовый набо
   меняй версию везде согласованно и проверяй `WARN deprecated` и diff вывода.
 - **Dart Sass обязателен** (`sass` в PATH), иначе сборка падает с
   `no Dart Sass binary found in $PATH`.
-- **`noindex = true`** в `hugo.toml` — осознанно, до запуска сайт закрыт от
-  индексации. Не снимай без прямой просьбы. На dev-стенде `noindex` форсируется
+- **Индексация**: сайт запущен 22.12.2026 — `noindex = false` в `hugo.toml` и всех
+  `city-config/*.toml`, `ready: true` у 16 городов в `data/cities.yaml`. Флаги не меняй
+  без прямой просьбы. На dev-стенде `noindex` по-прежнему форсируется
   через `HUGO_PARAMS_NOINDEX=true`, а Метрика отключается пустым `HUGO_PARAMS_METRIKAID`.
 - **Города**: 16 кодов — `chel, ekb, kazan, krd, krsk, moscow, nn, nsk, omsk, perm,
   rostov, samara, spb, ufa, vlg, voronezh`. Источник доменов и алиасов —
