@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.2.1] — 2026-12-22
+
 ### Changed
 
 - **Сайт запущен — индексация открыта**: `noindex = true` → `false` в `hugo.toml` и во всех 16 `city-config/*.toml`, `ready: false` → `true` у всех 16 городов в `data/cities.yaml` (обновлены комментарии-шапки). Теперь `layouts/robots.txt` отдаёт `Allow: /`, `Disallow: /404.html` и `Sitemap`, а `layouts/partials/head.html` больше не выводит `<meta name="robots" content="noindex, nofollow">`. Dev-стенд остаётся закрытым (`HUGO_PARAMS_NOINDEX=true`). Синхронизированы `README.md` («Что заполнить до запуска», правило публикации), `docs/SEO.md`, `docs/implementation_checklist.md` (сводка, критерии 5/11/15, M0/M1, блокер 1 закрыт с датой 22.12.2026) и `AGENTS.md`. Проверено: `bash scripts/build.sh dist` — `dist/robots.txt` и `dist/cities/<code>/robots.txt` содержат `Allow: /` и `Sitemap`, тега `noindex` в HTML нет; `python3 scripts/check_og.py dist --strict` и `html-validate` — 0 ошибок; после деплоя релиза 0.2.1 `robots.txt` проверен на основном домене и всех 16 городских поддоменах.
