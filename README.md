@@ -5,6 +5,7 @@
 - Концепция, аудитория и тексты: [`docs/tz.md`](docs/tz.md)
 - План разработки, требования, юридический блок: [`docs/implementation_plan.md`](docs/implementation_plan.md)
 - Ключевые фразы: [`docs/SEO.md`](docs/SEO.md)
+- Политика безопасности и порядок сообщения об уязвимостях: [`SECURITY.md`](SECURITY.md)
 - Чек-лист выполнения плана: [`docs/implementation_checklist.md`](docs/implementation_checklist.md)
 - История изменений: [`CHANGELOG.md`](CHANGELOG.md)
 
