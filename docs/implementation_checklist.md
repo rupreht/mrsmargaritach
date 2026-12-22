@@ -102,7 +102,7 @@
 | FR-10 | Cookie-баннер с предварительным согласием | ✅ | `mm_consent_v1`, отказ, повторное согласие через футер |
 | FR-11 | 404 со ссылками на каталог и 4 мессенджера | 🟡 | каталог + «на главную» + 3 канала через `contact-buttons.html` (VK, Telegram, WhatsApp); MAX появится со ссылкой-приглашением |
 | FR-12 | Уникальные title/description, canonical, OG 1200×630 | ✅ | `og:image` и `twitter:image` на всех страницах; общее превью `static/og/og-cover.jpg` 1200×630 JPG, `check_og.py --strict` — 0 предупреждений |
-| FR-13 | JSON-LD Organization/Product/BreadcrumbList/FAQPage | ✅ | `partials/seo-jsonld.html` (+`Place` в городской сборке); валидаторы не прогонялись |
+| FR-13 | JSON-LD Organization/Product/BreadcrumbList/FAQPage | ✅ | `partials/seo-jsonld.html` (+`Place` в городской сборке); 22.12.2026 Rich Results Test: 5 валидных элементов, критических ошибок нет; non-critical закрыты (`Organization.image`, `hasMerchantReturnPolicy` на Organization, `shippingDetails` по срокам городов), остались рекомендации без подтверждённых фактов (`streetAddress`/`postalCode`, `review`/`aggregateRating`) |
 | FR-14 | Метрика + Вебвизор, 6 целей | 🟡 | `metrikaId = 114730476` задан; цели в Метрике не заведены и не проверены; добавлены e-commerce-события (см. 2.9) |
 | FR-15 | WCAG 2.1 AA | 🟡 | skip-link, focus-visible, 44 px, alt; аудита контраста не было |
 | FR-16 | Нет `<form>`, полей ввода и POST | ✅ | фильтр переведён на `div role="group"` 07.11; `<form>` на сайте нет |
@@ -155,7 +155,7 @@
 | Уникальные title/description | ✅ | из front matter + `seo.*`; в городах — из `data/cities.yaml` |
 | Canonical на всех страницах | ✅ | `partials/head.html`; на модельных страницах городов canonical — на основной домен |
 | OG + Twitter Card | ✅ | `og:image` 1200×630 JPG (`static/og/og-cover.jpg`), размеры, alt и `twitter:image` на всех страницах; карточки моделей берут общее превью вместо портретных WebP-обложек |
-| JSON-LD: Organization, Product, BreadcrumbList, FAQPage | ✅ | `partials/seo-jsonld.html`; в городской сборке добавляется `Place` |
+| JSON-LD: Organization, Product, BreadcrumbList, FAQPage | ✅ | `partials/seo-jsonld.html`; в городской сборке добавляется `Place`; у Organization — `image` (общее превью) и `hasMerchantReturnPolicy` (возврат 7 дней), у Offer — `shippingDetails`, если срок доставки города известен (22.12.2026) |
 | `sitemap.xml` | ✅ | 16 URL основного сайта; у каждого из 16 городов свой `sitemap.xml` |
 | `robots.txt`: Allow, Disallow /404.html, Sitemap | ✅ | при `noindex` — `Disallow: /`; с 22.12.2026 `noindex = false` — Allow + Sitemap |
 | Человекопонятные URL | ✅ | `/catalog/classic/arabica/` |

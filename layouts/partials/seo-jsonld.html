@@ -13,6 +13,31 @@
 -}}
 {{- with site.Params.email }}{{ $org = merge $org (dict "email" .) }}{{ end -}}
 {{- with site.Params.ogImage }}{{ $org = merge $org (dict "logo" (. | absURL)) }}{{ end -}}
+{{- /* image: общее превью (ogImage → ogImageDefault, static/og/og-cover.jpg) —
+       без него Rich Results Test помечает Organization «Missing field image». */ -}}
+{{- $orgImage := "" -}}
+{{- with site.Params.ogImage }}{{ $orgImage = . | absURL }}{{ end -}}
+{{- if not $orgImage }}{{ with site.Params.ogImageDefault }}{{ $orgImage = . | absURL }}{{ end }}{{ end -}}
+{{- with $orgImage }}{{ $org = merge $org (dict "image" .) }}{{ end -}}
+{{- /* Единая политика возврата и обмена (content/delivery/index.md и городские
+       страницы «Доставка»): 7 календарных дней, обратная отправка СДЭК за счёт
+       покупателя, брак и ошибка продавца — за счёт продавца, деньги тем же
+       способом в течение 10 рабочих дней. Google рекомендует держать политику
+       на Organization, а не дублировать её в каждом Offer. */ -}}
+{{- $returnPolicy := dict
+  "@type" "MerchantReturnPolicy"
+  "applicableCountry" "RU"
+  "returnPolicyCountry" "RU"
+  "returnPolicyCategory" "https://schema.org/MerchantReturnFiniteReturnWindow"
+  "merchantReturnDays" 7
+  "returnMethod" "https://schema.org/ReturnByMail"
+  "returnFees" "https://schema.org/ReturnFeesCustomerResponsibility"
+  "itemDefectReturnFees" "https://schema.org/FreeReturn"
+  "itemCondition" "https://schema.org/NewCondition"
+  "refundType" "https://schema.org/FullRefund"
+  "merchantReturnLink" (printf "%sdelivery/" site.Home.Permalink)
+-}}
+{{- $org = merge $org (dict "hasMerchantReturnPolicy" $returnPolicy) -}}
 {{- $graph = $graph | append $org -}}
 
 {{- with $city -}}
@@ -47,18 +72,43 @@
   {{- $availability := "https://schema.org/InStock" -}}
   {{- if eq .Params.status "под заказ" }}{{ $availability = "https://schema.org/PreOrder" }}{{ end -}}
   {{- if eq .Params.status "снята с продажи" }}{{ $availability = "https://schema.org/Discontinued" }}{{ end -}}
+  {{- $offer := dict
+    "@type" "Offer"
+    "price" .Params.price
+    "priceCurrency" site.Params.priceCurrency
+    "availability" $availability
+    "url" .Permalink
+  -}}
+  {{- /* Доставка: СДЭК по РФ, стоимость уже включена в цену (0 ₽) — content/delivery.
+         Срок в пути известен только у части городов (data/cities.yaml,
+         delivery_days: «1–2 дня»); если срок не подтверждён («Уточняю при
+         оформлении») или это основной сайт, shippingDetails не выводится —
+         без deliveryTime Google помечает его как неполный. */ -}}
+  {{- with $city -}}
+    {{- $days := .delivery_days | default "" -}}
+    {{- $nums := findRE `\d+` $days -}}
+    {{- if and (ge (len $nums) 2) (in $days "дн") -}}
+      {{- $transit := dict
+        "@type" "QuantitativeValue"
+        "minValue" (index $nums 0 | int)
+        "maxValue" (index $nums 1 | int)
+        "unitCode" "DAY"
+      -}}
+      {{- $shipping := dict
+        "@type" "OfferShippingDetails"
+        "shippingDestination" (dict "@type" "DefinedRegion" "addressCountry" "RU")
+        "shippingRate" (dict "@type" "MonetaryAmount" "value" 0 "currency" site.Params.priceCurrency)
+        "deliveryTime" (dict "@type" "ShippingDeliveryTime" "transitTime" $transit)
+      -}}
+      {{- $offer = merge $offer (dict "shippingDetails" $shipping) -}}
+    {{- end -}}
+  {{- end -}}
   {{- $product := dict
     "@type" "Product"
     "name" .Title
     "description" (.Description | default .Summary | plainify)
     "brand" (dict "@type" "Brand" "name" site.Params.brand)
-    "offers" (dict
-      "@type" "Offer"
-      "price" .Params.price
-      "priceCurrency" site.Params.priceCurrency
-      "availability" $availability
-      "url" .Permalink
-    )
+    "offers" $offer
   -}}
   {{- with .Params.fabric }}{{ $product = merge $product (dict "material" .) }}{{ end -}}
   {{- with .Params.color_name }}{{ $product = merge $product (dict "color" .) }}{{ end -}}

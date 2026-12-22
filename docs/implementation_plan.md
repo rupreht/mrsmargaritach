@@ -476,7 +476,7 @@ seo:
 - Уникальные `title` (≤ 60 знаков) и `description` (≤ 160) на каждую страницу; шаблоны в `layouts/partials/head.html`.
 - Canonical на всех страницах; пагинация каталога (если появится) — `rel=prev/next` не используем, canonical на первую.
 - Open Graph + Twitter Card; OG-изображение 1200×630 JPG на каждую страницу: `og_image` страницы → общее превью `ogImageDefault` (`static/og/og-cover.jpg`) → `images[0]` → `hero.image`. Портретные WebP-обложки моделей соцсети не показывают, поэтому карточки используют общее превью.
-- JSON-LD: `Organization` (имя, логотип, адрес Екатеринбург, контакты), `Product` (name, image, description, brand, offers с ценой и `availability`), `BreadcrumbList`, `FAQPage`; в городской сборке — ещё `Place`.
+- JSON-LD: `Organization` (имя, логотип/`image` — общее превью, адрес Екатеринбург, контакты, `hasMerchantReturnPolicy` — возврат 7 дней), `Product` (name, image, description, brand, offers с ценой и `availability`, `shippingDetails` — когда срок доставки города известен: доставка по РФ, 0 ₽, срок из `data/cities.yaml`), `BreadcrumbList`, `FAQPage`; в городской сборке — ещё `Place`.
 - `sitemap.xml` генерируется Hugo (16 URL основного сайта); `robots.txt` — `Allow: /`, `Disallow: /404.html`, `Sitemap:`. У каждого городского поддомена свои `sitemap.xml` и `robots.txt`.
 - Человекопонятные URL: `/catalog/classic/arabica/`, без дат и ID; нижний регистр, дефисы.
 - Alt-тексты обязательны и содержательны (не «фото 1»).
