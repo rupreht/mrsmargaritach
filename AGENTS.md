@@ -94,7 +94,7 @@ CI (`.github/workflows/ci.yml`) — это и есть тестовый набо
 - **Индексация**: сайт запущен 22.12.2026 — `noindex = false` в `hugo.toml` и всех
   `city-config/*.toml`, `ready: true` у 16 городов в `data/cities.yaml`. Флаги не меняй
   без прямой просьбы. На dev-стенде `noindex` по-прежнему форсируется
-  через `HUGO_PARAMS_NOINDEX=true`, а Метрика отключается пустым `HUGO_PARAMS_METRIKAID`.
+  через `HUGO_PARAMS_NOINDEX=true`, а аналитика (Метрика и Google Tag Manager) отключается пустыми `HUGO_PARAMS_METRIKAID` и `HUGO_PARAMS_GTMID`.
 - **Города**: 16 кодов — `chel, ekb, kazan, krd, krsk, moscow, nn, nsk, omsk, perm,
   rostov, samara, spb, ufa, vlg, voronezh`. Источник доменов и алиасов —
   `alias.stilgrad.md` (канонический хост = колонка «Основной домен»); факты —

@@ -29,7 +29,7 @@ AddDefaultCharset utf-8
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https://cdn.stilgrad.ru; style-src 'self' 'unsafe-inline' https://cdn.stilgrad.ru; script-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru; connect-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru; frame-src https://mc.yandex.ru; base-uri 'self'; form-action 'none'"
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https://cdn.stilgrad.ru https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://cdn.stilgrad.ru; script-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru https://*.googletagmanager.com; connect-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://mc.yandex.ru https://www.googletagmanager.com; base-uri 'self'; form-action 'none'"
   # HSTS отдаётся по HTTPS; по HTTP браузеры его игнорируют.
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>

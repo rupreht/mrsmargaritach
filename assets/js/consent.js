@@ -1,4 +1,5 @@
-/* Счётчик Яндекс.Метрики: грузится только после согласия (FR-10, п. 2.9). */
+/* Счётчики аналитики (Яндекс.Метрика и Google Tag Manager): грузятся только
+   после согласия (FR-10, п. 2.9). */
 const CONSENT_KEY = "mm_consent_v1";
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -51,7 +52,32 @@ function loadMetrika(id) {
   });
 }
 
+/* Google Tag Manager: контейнер подключается динамически, только после согласия.
+   Тег Google Analytics (GA4) настраивается внутри контейнера GTM. */
+function loadGoogleTag(id) {
+  if (!id || window.__mmGtmLoaded) return;
+  window.__mmGtmLoaded = true;
+
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () {
+    window.dataLayer.push(arguments);
+  };
+  // Обязательное событие GTM: без него не срабатывают встроенные триггеры
+  // Container Loaded / Page View.
+  window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
+  document.head.appendChild(script);
+}
+
 export function trackGoal(goal, params) {
+  if (window.__mmGtmLoaded) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: "mm_goal", goal, ...(params || {}) });
+  }
+
   if (typeof window.ym !== "function") return;
   const id = document.body.dataset.metrikaId;
   if (!id) return;
@@ -61,10 +87,15 @@ export function trackGoal(goal, params) {
 export function initConsent() {
   const banner = document.querySelector("[data-consent-banner]");
   const metrikaId = banner?.dataset.metrikaId || "";
+  const gtmId = banner?.dataset.gtmId || "";
+  const loadAnalytics = () => {
+    loadMetrika(metrikaId);
+    loadGoogleTag(gtmId);
+  };
   const stored = readConsent();
 
   if (stored) {
-    if (stored.analytics) loadMetrika(metrikaId);
+    if (stored.analytics) loadAnalytics();
     return;
   }
 
@@ -77,7 +108,7 @@ export function initConsent() {
     if (!button) return;
     const analytics = button.dataset.consent === "accept";
     saveConsent(analytics);
-    if (analytics) loadMetrika(metrikaId);
+    if (analytics) loadAnalytics();
     banner.hidden = true;
     document.body.classList.remove("has-cookie-banner");
   });

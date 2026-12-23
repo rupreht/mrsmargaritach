@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Google Tag Manager (Google Analytics)**: по примеру из `docs/tz.md` (п. 7) добавлен контейнер `GTM-NHP642DV` — параметр `gtmId` в `hugo.toml` (`params`). Контейнер подключается из `assets/js/consent.js` функцией `loadGoogleTag()` только после согласия в cookie-баннере (`analytics: true` в `mm_consent_v1`): перед загрузкой в `dataLayer` пушится событие `gtm.js` (`gtm.start`), а скрипт `https://www.googletagmanager.com/gtm.js?id=…` создаётся динамически; до согласия и при «Только необходимые» запросов к `googletagmanager.com` нет. ID передаётся на страницу через `data-gtm-id` в `layouts/partials/cookie-banner.html`; на dev-стенде `.github/workflows/dev.yml` задаёт пустой `HUGO_PARAMS_GTMID`, поэтому визиты превью не попадают в контейнер. `trackGoal()` после загрузки GTM дополнительно пушит цели в `dataLayer` (`{ event: "mm_goal", goal, … }`) — их можно использовать в триггерах GTM; тег Google Analytics (GA4) настраивается внутри контейнера (в примере ТЗ только GTM ID, не `G-…`). CSP в `static/.htaccess`, `deploy/nginx.conf` и `docker/site-common.conf` расширен хостами `https://*.googletagmanager.com` (`script-src`, `img-src`, `connect-src`, `frame-src`), `https://*.google-analytics.com` и `https://*.analytics.google.com` (`img-src`, `connect-src`). Синхронизированы `content/privacy/index.md` (редакция 23.12.2026: Google Tag Manager и Google Analytics, обработка данных Google LLC вне РФ), `README.md`, `SECURITY.md`, `docs/implementation_plan.md` (2.7, 2.9, 2.10, критерий 4), `docs/implementation_checklist.md` (FR-14, 2.9, критерий 4, L-07, блокер 5). Проверено: `bash scripts/build.sh dist`, `python3 scripts/check_og.py dist --strict`, `npx html-validate@11.21.1` по собранным HTML.
+
 ## [0.2.4] — 2026-12-22
 
 ### Fixed
