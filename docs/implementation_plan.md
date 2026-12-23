@@ -24,7 +24,7 @@
 | D-2 | Хостинг и деплой | Хостинг/VPS **в РФ**, nginx, статика; сборка и выкладка — GitHub Actions по SSH/rsync |
 | D-3 | Модель продаж | Корзины и онлайн-оплаты на сайте **нет**; заказ — в личном диалоге |
 | D-4 | Сбор ПД на сайте | **Форм нет**; только deep-link в Telegram / ВК / WhatsApp / MAX |
-| D-5 | Аналитика | Яндекс.Метрика + Вебвизор, Google Tag Manager и Google Analytics 4, цели на клики по мессенджерам; счётчики грузятся **после согласия** |
+| D-5 | Аналитика | Яндекс.Метрика + Вебвизор и Google Analytics 4, цели на клики по мессенджерам; счётчики грузятся **после согласия** |
 | D-6 | Структура сайта | Мини-сайт: главная, каталог и карточки моделей, о бренде, доставка и возврат, FAQ, политика ПД, оферта; плюс 16 городских поддоменов с тем же каталогом (`docs/SEO.md`, «Локальная стратегия») |
 | D-7 | Правки контента | Markdown + data; владелица правит через веб-интерфейс GitHub (PR → авто-деплой) |
 | D-8 | Правовой статус | **ИП Чистова М. В.**, УСН «доходы» 6%, облачная ККТ, СДЭК по договору интернет-магазина с услугой «Клиентский возврат» |
@@ -163,11 +163,11 @@
 | FR-7 | Deep-links в мессенджеры с предзаполненным текстом | Клик открывает нужный чат; текст содержит название модели; проверено на iOS и Android |
 | FR-8 | Sticky-панель CTA на мобильном | Появляется после 1-го экрана, не перекрывает футер, скрывается при открытом меню |
 | FR-9 | Аккордеон FAQ + разметка `FAQPage` | Клавиатурная навигация, `aria-expanded`, валидный JSON-LD |
-| FR-10 | Cookie-баннер с предварительным согласием | До нажатия «Принять» скрипты Метрики и Google Tag Manager не загружаются; отказ сохраняется; ссылка на `/privacy` |
+| FR-10 | Cookie-баннер с предварительным согласием | До нажатия «Принять» скрипты Метрики и Google Analytics не загружаются; отказ сохраняется; ссылка на `/privacy` |
 | FR-11 | Страница 404 | Ссылки на каталог и 4 мессенджера |
 | FR-12 | SEO-метаданные на каждой странице | Уникальные `title`/`description`, canonical, OG-теги, OG-изображение 1200×630 |
 | FR-13 | JSON-LD: `Organization`, `Product`, `BreadcrumbList`, `FAQPage` | Валидация в Яндекс.Вебмастере и Rich Results Test без ошибок |
-| FR-14 | Метрика + Вебвизор, Google Tag Manager и GA4, 6 целей | Цели срабатывают в режиме отладки; передаётся `model_slug` |
+| FR-14 | Метрика + Вебвизор и GA4, 6 целей | Цели срабатывают в режиме отладки; передаётся `model_slug` |
 | FR-15 | Доступность WCAG 2.1 AA | Контраст ≥ 4,5:1, focus-visible, alt у всех изображений, тач-таргеты ≥ 44 px |
 | FR-16 | Отсутствие сбора ПД | На сайте нет `<form>`, нет полей ввода, нет POST-запросов |
 
@@ -465,7 +465,7 @@ seo:
 | Браузеры | Chrome, Safari, Firefox, Яндекс.Браузер — 2 последние версии; iOS Safari ≥ 15; Android ≥ 8 |
 | HTTPS | обязателен, HSTS, редирект с http и с www на основной домен |
 | Заголовки безопасности | `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation off), CSP |
-| CSP | `default-src 'self'`; `img-src 'self' data: https://cdn.stilgrad.ru https://*.google-analytics.com https://*.googletagmanager.com`; `style-src 'self' 'unsafe-inline' https://cdn.stilgrad.ru`; `script-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru https://*.googletagmanager.com`; `connect-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com`; `frame-src https://mc.yandex.ru https://www.googletagmanager.com`; `base-uri 'self'`; `form-action 'none'` |
+| CSP | `default-src 'self'`; `img-src 'self' data: https://cdn.stilgrad.ru https://*.google-analytics.com https://*.googletagmanager.com`; `style-src 'self' 'unsafe-inline' https://cdn.stilgrad.ru`; `script-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru https://*.googletagmanager.com`; `connect-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com`; `frame-src https://mc.yandex.ru`; `base-uri 'self'`; `form-action 'none'` |
 | Кэширование | хэшированные ассеты — `Cache-Control: public, max-age=31536000, immutable`; HTML — `no-cache` с ETag |
 | Производительность | Lighthouse mobile: Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 95 |
 | Доступность | WCAG 2.1 AA; `prefers-reduced-motion`; контраст текста ≥ 4,5:1; видимый focus |
@@ -489,7 +489,7 @@ seo:
 
 **Счётчик.** Яндекс.Метрика + Вебвизор. Код счётчика вынесен в `assets/js/consent.js` и **не загружается до согласия**. Настройки: `clickmap: true`, `trackLinks: true`, `accurateTrackBounce: true`, `webvisor: true`, `ecommerce: true`. `metrikaId` задаётся параметром `hugo.toml` (на dev-стенде пустой — визиты превью не попадают в статистику).
 
-**Google Tag Manager и Google Analytics 4.** Контейнер `GTM-NHP642DV` (`gtmId` в `hugo.toml`) и поток GA4 `G-TQ75J930G5` (`gaId` в `hugo.toml`) подключаются тем же `assets/js/consent.js` и только после согласия: `loadGoogleTag()` вставляет в `dataLayer` событие `gtm.js` (`gtm.start`), создаёт тег `https://www.googletagmanager.com/gtm.js?id=…`, а для GA4 — вызывает `gtag('js', new Date())`, `gtag('config', gaId)` и подключает `https://www.googletagmanager.com/gtag/js?id=…`. До согласия запросов к `googletagmanager.com` нет. `trackGoal()` дополнительно отправляет события в `dataLayer` (`{ event: "mm_goal", goal, … }`) для GTM и вызывает `gtag('event', goal, params)` для GA4. На dev-стенде `gtmId` и `gaId` пустые. Важно: если в контейнере GTM опубликован тег GA4 на тот же поток, будет двойной учёт — один из тегов нужно убрать.
+**Google Analytics 4.** Поток GA4 `G-TQ75J930G5` (`gaId` в `hugo.toml`) подключается тем же `assets/js/consent.js` и только после согласия: `loadGoogleAnalytics()` вызывает `gtag('js', new Date())`, `gtag('config', gaId)` и подключает `https://www.googletagmanager.com/gtag/js?id=…`. До согласия запросов к `googletagmanager.com` нет. `trackGoal()` дополнительно отправляет цели в GA4 через `gtag('event', goal, params)`. На dev-стенде `gaId` пустой.
 
 **Цели.**
 
@@ -506,7 +506,7 @@ seo:
 
 **UTM-схема:** `utm_source` (vk, tg, instagram, youtube), `utm_medium` (social, post, bio, ads), `utm_campaign` (название коллекции или даты), `utm_content` (модель/цвет). Метки — только латиница и дефисы, без ПД. Инструкция для владелицы — 1 страница.
 
-**Cookie-баннер.** Текст: «Мы используем cookie, чтобы понимать, какие модели интересны. Аналитика включается только с вашего согласия». Кнопки: «Принять», «Только необходимые», ссылка «Политика». Выбор хранится в `localStorage` (ключ `mm_consent_v1`), ссылка «Настройки cookie» — в футере. Никаких «тихих» счётчиков и пикселей до согласия: и Метрика, и Google Tag Manager загружаются только после «Принять».
+**Cookie-баннер.** Текст: «Мы используем cookie, чтобы понимать, какие модели интересны. Аналитика включается только с вашего согласия». Кнопки: «Принять», «Только необходимые», ссылка «Политика». Выбор хранится в `localStorage` (ключ `mm_consent_v1`), ссылка «Настройки cookie» — в футере. Никаких «тихих» счётчиков и пикселей до согласия: и Метрика, и Google Analytics загружаются только после «Принять».
 
 **Что не делаем:** не собираем e-mail/телефоны, не ставим пиксели соцсетей, не используем сторонние виджеты (карты, чаты) — только исходящие ссылки.
 
@@ -537,9 +537,9 @@ seo:
 5. На каждом хосте: `rsync` в `<host>/releases/<RELEASE>/`, атомарное переключение симлинка `www`, удаление старых релизов (`KEEP_RELEASES=5`), `touch <host>/reload` — маркер перезагрузки nginx. Изображения (WebP/JPG/PNG) на основной и городские хосты не заливаются — они на CDN. Повторный деплой того же тега идемпотентен: `rsync` идёт без `--delete` и с `--checksum` (новое дописывается, изменённое перезаписывается, удаление не делается, идентичные по содержимому файлы не перезаливаются, даже если mtime в новой сборке другой); на dev-стенде `RELEASE` по-прежнему `<UTC-время>` (`YYYYMMDDHHMMSS`).
 6. Секреты: `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS`; переменные `SITE_BASE_URL`, `CDN_BASE_URL`, `CDN_HOST`. ssh вызывается неинтерактивно (`BatchMode`, `ConnectTimeout`, `ServerAlive*`), `RSYNC_TIMEOUT` обрывает залипшую передачу.
 
-**`dev.yml` (dev-стенд).** Каждый коммит в ветку открытого PR и ручной запуск выкатывают ветку на `https://dev.stilgrad.ru`: собирается только основной сайт, `HUGO_PARAMS_NOINDEX=true`, пустые `HUGO_PARAMS_METRIKAID` и `HUGO_PARAMS_GTMID` (превью не попадает в статистику прода), деплой — `SINGLE_HOST=dev.stilgrad.ru` (весь `dist` с медиа в один хост; совпадение с прод-хостами прерывает запуск). Стенд один на все ветки (`concurrency: deploy-dev`), хранится 2 релиза, `/dev-stand.json` показывает выкаченную ветку, коммит и запуск. Фильтр `paths` (`**` + negation `!.*`, `!.*/**`, `!**/.*`, `!**/.*/**`, `!*.md`, `!docs/**`, `!openspec/**`, затем положительный `static/.htaccess`) пропускает запуск, если в PR изменены только скрытые пути (`.github/`, `.clinerules/`, `.gitignore` и т. п.) или документация (корневые `*.md`, `docs/**`, `openspec/**`); контент сайта (`content/`, `city-content/`), шаблоны, ассеты, данные и `static/.htaccess` из фильтра не исключаются; ручной запуск фильтром не ограничен.
+**`dev.yml` (dev-стенд).** Каждый коммит в ветку открытого PR и ручной запуск выкатывают ветку на `https://dev.stilgrad.ru`: собирается только основной сайт, `HUGO_PARAMS_NOINDEX=true`, пустые `HUGO_PARAMS_METRIKAID` и `HUGO_PARAMS_GAID` (превью не попадает в статистику прода), деплой — `SINGLE_HOST=dev.stilgrad.ru` (весь `dist` с медиа в один хост; совпадение с прод-хостами прерывает запуск). Стенд один на все ветки (`concurrency: deploy-dev`), хранится 2 релиза, `/dev-stand.json` показывает выкаченную ветку, коммит и запуск. Фильтр `paths` (`**` + negation `!.*`, `!.*/**`, `!**/.*`, `!**/.*/**`, `!*.md`, `!docs/**`, `!openspec/**`, затем положительный `static/.htaccess`) пропускает запуск, если в PR изменены только скрытые пути (`.github/`, `.clinerules/`, `.gitignore` и т. п.) или документация (корневые `*.md`, `docs/**`, `openspec/**`); контент сайта (`content/`, `city-content/`), шаблоны, ассеты, данные и `static/.htaccess` из фильтра не исключаются; ручной запуск фильтром не ограничен.
 
-**Хостинг.** Shared-хостинг или VPS в РФ с SSH: nginx (`deploy/nginx.conf` — `map $host $city_dir`, 301 с алиасов городов, отдельный `server` для `cdn.stilgrad.ru`) либо Apache (`static/.htaccess` и `deploy/cdn.htaccess`). Требования: HTTPS (Let's Encrypt, автопродление, wildcard `*.stilgrad.ru`), gzip/brotli, HTTP/2, лимит статики ≥ 5 ГБ, бэкап конфигов в репозитории (`deploy/nginx.conf`, `.htaccess`, `docker/nginx.conf`). Аналитика (Метрика и Google Tag Manager) и шрифты — единственные внешние запросы, и аналитика только после согласия.
+**Хостинг.** Shared-хостинг или VPS в РФ с SSH: nginx (`deploy/nginx.conf` — `map $host $city_dir`, 301 с алиасов городов, отдельный `server` для `cdn.stilgrad.ru`) либо Apache (`static/.htaccess` и `deploy/cdn.htaccess`). Требования: HTTPS (Let's Encrypt, автопродление, wildcard `*.stilgrad.ru`), gzip/brotli, HTTP/2, лимит статики ≥ 5 ГБ, бэкап конфигов в репозитории (`deploy/nginx.conf`, `.htaccess`, `docker/nginx.conf`). Аналитика (Метрика и Google Analytics) и шрифты — единственные внешние запросы, и аналитика только после согласия.
 
 ### 2.11 Критерии приёмки
 
@@ -743,7 +743,7 @@ seo:
 | Какие ПД обрабатываются | Cookie, IP, идентификаторы Метрики и Google Analytics; в переписке — имя, размер, телефон, адрес доставки; фото клиенток (с согласия) |
 | Правовые основания | Согласие (аналитика), исполнение договора (заказ и доставка), требования закона (бухгалтерия и налоги) |
 | Политика | `/privacy` доступна с любой страницы: ссылка в футере и в cookie-баннере; содержит оператора, состав ПД, цели, сроки, права, контакты |
-| Согласие на cookie | Предварительное: Метрика и Google Tag Manager грузятся только после «Принять»; «Только необходимые» — без аналитики; отзыв — через «Настройки cookie» в футере |
+| Согласие на cookie | Предварительное: Метрика и Google Analytics грузятся только после «Принять»; «Только необходимые» — без аналитики; отзыв — через «Настройки cookie» в футере |
 | Локализация | Данные россиян — на серверах в РФ. Метрика хранит данные в РФ, Google Analytics (Google LLC, США) обрабатывает данные за пределами РФ — это указано в политике ПД. Переписка в Telegram/WhatsApp идёт через зарубежные сервисы — **не пересылать туда лишнее** и дублировать заказ в российский реестр |
 | Минимизация | Не запрашивать паспорт, СНИЛС, данные карт; адрес — только для доставки; после отправки — не хранить больше необходимого |
 | Сроки хранения | Заказы и первичные документы — 5 лет (налоговый учёт); обращения, не ставшие заказом, — 30 дней; cookie-согласие — до отзыва |
@@ -858,7 +858,7 @@ seo:
 ## Изменения относительно версии 1.0
 
 1. **Убран платформенный сценарий.** Все разделы про Tilda (тариф, Zero Block, T123, генератор юридических страниц, блоки Tilda) заменены техническим заданием на разработку: Hugo, контентная модель, дизайн-система, CI/CD, критерии приёмки.
-2. **Стек и архитектура зафиксированы по итогам интервью** (D-1…D-8): Hugo, хостинг в РФ, без корзины и оплаты, без форм и сбора ПД, аналитика (Метрика, Google Tag Manager и GA4) с consent-gating, мини-сайт из 8 страниц, правки через GitHub.
+2. **Стек и архитектура зафиксированы по итогам интервью** (D-1…D-8): Hugo, хостинг в РФ, без корзины и оплаты, без форм и сбора ПД, аналитика (Метрика и GA4) с consent-gating, мини-сайт из 8 страниц, правки через GitHub.
 3. **Добавлена часть 3 «Продажи как ИП по законодательству РФ»**: схема сделки, реквизиты и обязательная информация, УСН 6% и взносы, 54-ФЗ и облачная касса, оплата, СДЭК и «Клиентский возврат», возвраты 7 дней / 3 месяца, маркировка и ТР ТС, 152-ФЗ и уведомление РКН, право на изображение, маркировка рекламы, структуры оферты и политики, чек-лист и нормативная база.
 4. **Пересобраны этапы и оценки** под разработку: ≈ 85–95 ч, 18–22 рабочих дня, критический путь — фото и юридическая проверка.
 5. **Обновлены риски и открытые вопросы** с учётом новой модели продаж.

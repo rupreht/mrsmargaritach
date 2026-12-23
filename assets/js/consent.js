@@ -1,4 +1,4 @@
-/* Счётчики аналитики (Яндекс.Метрика и Google Tag Manager): грузятся только
+/* Счётчики аналитики (Яндекс.Метрика и Google Analytics): грузятся только
    после согласия (FR-10, п. 2.9). */
 const CONSENT_KEY = "mm_consent_v1";
 const DAY = 24 * 60 * 60 * 1000;
@@ -52,48 +52,25 @@ function loadMetrika(id) {
   });
 }
 
-/* Google Tag Manager и Google Analytics 4 (gtag.js): подключаются динамически,
-   только после согласия. Оба скрипта используют общий dataLayer. */
-function loadGoogleTag(gtmId, gaId) {
-  const hasGtm = gtmId && !window.__mmGtmLoaded;
-  const hasGa = gaId && !window.__mmGaLoaded;
-  if (!hasGtm && !hasGa) return;
+/* Google Analytics 4 (gtag.js): подключается динамически, только после согласия. */
+function loadGoogleAnalytics(gaId) {
+  if (!gaId || window.__mmGaLoaded) return;
+  window.__mmGaLoaded = true;
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () {
     window.dataLayer.push(arguments);
   };
+  window.gtag("js", new Date());
+  window.gtag("config", gaId);
 
-  if (hasGtm) {
-    window.__mmGtmLoaded = true;
-    // Обязательное событие GTM: без него не срабатывают встроенные триггеры
-    // Container Loaded / Page View.
-    window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-
-    const script = document.createElement("script");
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
-    document.head.appendChild(script);
-  }
-
-  if (hasGa) {
-    window.__mmGaLoaded = true;
-    window.gtag("js", new Date());
-    window.gtag("config", gaId);
-
-    const script = document.createElement("script");
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
-    document.head.appendChild(script);
-  }
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+  document.head.appendChild(script);
 }
 
 export function trackGoal(goal, params) {
-  if (window.__mmGtmLoaded) {
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event: "mm_goal", goal, ...(params || {}) });
-  }
-
   if (window.__mmGaLoaded && typeof window.gtag === "function") {
     window.gtag("event", goal, params || {});
   }
@@ -107,11 +84,10 @@ export function trackGoal(goal, params) {
 export function initConsent() {
   const banner = document.querySelector("[data-consent-banner]");
   const metrikaId = banner?.dataset.metrikaId || "";
-  const gtmId = banner?.dataset.gtmId || "";
   const gaId = banner?.dataset.gaId || "";
   const loadAnalytics = () => {
     loadMetrika(metrikaId);
-    loadGoogleTag(gtmId, gaId);
+    loadGoogleAnalytics(gaId);
   };
   const stored = readConsent();
 

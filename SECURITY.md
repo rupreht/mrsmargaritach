@@ -48,7 +48,7 @@
   wildcard-сертификата `*.stilgrad.ru`;
 - почтовый ящик `stilgrad@gmail.com`, мессенджеры Telegram, VK, WhatsApp, MAX,
   маркетплейс Wildberries;
-- «Яндекс.Метрика» (`mc.yandex.ru`), Google Tag Manager и Google Analytics
+- «Яндекс.Метрика» (`mc.yandex.ru`) и Google Analytics
   (`googletagmanager.com`, `google-analytics.com`) и их счётчики;
 - устройство и сеть посетителя, DDoS и нагрузочные атаки, социальная инженерия.
 
@@ -64,11 +64,10 @@
   личном обращении посетителя по телефону или e-mail. Политика —
   `content/privacy/index.md`.
 - **Аналитика не грузится без согласия.** `assets/js/consent.js` подключает
-  `tag.js`, `gtm.js` и `gtag/js` только при `analytics: true` в `localStorage`
+  `tag.js` и `gtag/js` только при `analytics: true` в `localStorage`
   (`mm_consent_v1`); отказ («Только необходимые») оставляет счётчики
-  выключенными. Внешние ресурсы на страницах — только Метрика, Google Tag
-  Manager и Google Analytics. Шрифты системные, внешних CDN шрифтов и скриптов
-  нет.
+  выключенными. Внешние ресурсы на страницах — только Метрика и Google
+  Analytics. Шрифты системные, внешних CDN шрифтов и скриптов нет.
 - **CSP разрешает inline-стили.** В `style-src` есть `'unsafe-inline'` — это
   осознанный компромисс; `script-src` ограничен `'self'`,
   `https://cdn.stilgrad.ru`, `https://mc.yandex.ru` и
@@ -80,7 +79,7 @@
   открыты в футере, оферте, политике ПД и контактах.
 - **Dev-стенд открыт по адресу.** `dev.stilgrad.ru` — публичный стенд веток
   для просмотра до мержа: он закрыт от индексации (`noindex`), счётчики Метрики
-  и Google Tag Manager на нём отключены, секреты в контент не попадают. Код
+  и Google Analytics на нём отключены, секреты в контент не попадают. Код
   веток в PR — не секрет.
 
 ## Принятые меры
