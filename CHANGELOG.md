@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **CSP блокировала отправку событий GA4 (`connect-src`)**: в браузере на `https://moscow.stilgrad.ru/` запрос `https://www.google.com/g/collect?v=2&tid=G-TQ75J930G5…` (beacon GA4 `gtag.js`) резался директивой `connect-src`, в которой были только `https://*.google-analytics.com`, `https://*.analytics.google.com` и `https://*.googletagmanager.com` — события GA4 не доходили до Google. В `connect-src` добавлен хост `https://www.google.com` во всех источниках заголовка: `static/.htaccess`, `deploy/nginx.conf` (оба серверных блока) и `docker/site-common.conf`; синхронизированы `docs/implementation_plan.md` (2.10, таблица CSP) и `SECURITY.md` (перечень внешних хостов аналитики). Проверено: `grep` по всем конфигам — хост есть в каждом `connect-src` и отсутствует где-либо ещё; `bash scripts/build.sh dist`, `python3 scripts/check_og.py dist --strict`, `npx html-validate@11.21.1` — без ошибок.
+
 ## [0.2.5] — 2026-12-23
 
 ### Added

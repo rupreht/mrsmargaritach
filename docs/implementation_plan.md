@@ -465,7 +465,7 @@ seo:
 | Браузеры | Chrome, Safari, Firefox, Яндекс.Браузер — 2 последние версии; iOS Safari ≥ 15; Android ≥ 8 |
 | HTTPS | обязателен, HSTS, редирект с http и с www на основной домен |
 | Заголовки безопасности | `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation off), CSP |
-| CSP | `default-src 'self'`; `img-src 'self' data: https://cdn.stilgrad.ru https://*.google-analytics.com https://*.googletagmanager.com`; `style-src 'self' 'unsafe-inline' https://cdn.stilgrad.ru`; `script-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru https://*.googletagmanager.com`; `connect-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com`; `frame-src https://mc.yandex.ru`; `base-uri 'self'`; `form-action 'none'` |
+| CSP | `default-src 'self'`; `img-src 'self' data: https://cdn.stilgrad.ru https://*.google-analytics.com https://*.googletagmanager.com`; `style-src 'self' 'unsafe-inline' https://cdn.stilgrad.ru`; `script-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru https://*.googletagmanager.com`; `connect-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com`; `frame-src https://mc.yandex.ru`; `base-uri 'self'`; `form-action 'none'` |
 | Кэширование | хэшированные ассеты — `Cache-Control: public, max-age=31536000, immutable`; HTML — `no-cache` с ETag |
 | Производительность | Lighthouse mobile: Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 95 |
 | Доступность | WCAG 2.1 AA; `prefers-reduced-motion`; контраст текста ≥ 4,5:1; видимый focus |

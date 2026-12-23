@@ -49,7 +49,8 @@
 - почтовый ящик `stilgrad@gmail.com`, мессенджеры Telegram, VK, WhatsApp, MAX,
   маркетплейс Wildberries;
 - «Яндекс.Метрика» (`mc.yandex.ru`) и Google Analytics
-  (`googletagmanager.com`, `google-analytics.com`) и их счётчики;
+  (`googletagmanager.com`, `google-analytics.com`, `www.google.com`) и их
+  счётчики;
 - устройство и сеть посетителя, DDoS и нагрузочные атаки, социальная инженерия.
 
 ## Известные особенности и осознанные ограничения
