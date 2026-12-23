@@ -42,7 +42,7 @@
 | D-2 | Хостинг в РФ, nginx, rsync-деплой | ✅ | `deploy/nginx.conf` (плюс Apache-вариант `static/.htaccess` и `deploy/cdn.htaccess`), `deploy.yml` (публикация GitHub Release; коммит тега проверяется на зелёный `ci`), мультихостовый `scripts/deploy.sh` (`<host>/releases/<RELEASE>` + симлинк `www`) |
 | D-3 | Без корзины и онлайн-оплаты | ✅ | корзины и платёжных сценариев в коде нет |
 | D-4 | Без форм сбора ПД, deep-links в 4 мессенджера | 🟡 | `<form>` на сайте нет; Telegram (`t.me/MargaritaChistova`), VK и WhatsApp заполнены; MAX ждёт ссылку-приглашение в `data/contacts.yaml` |
-| D-5 | Аналитика (Метрика + Вебвизор, Google Tag Manager) после согласия | ✅ | `assets/js/consent.js`, загрузка только после «Принять»; `metrikaId = 114730476`, `gtmId = GTM-NHP642DV` |
+| D-5 | Аналитика (Метрика + Вебвизор, GTM и GA4) после согласия | ✅ | `assets/js/consent.js`, загрузка только после «Принять»; `metrikaId = 114730476`, `gtmId = GTM-NHP642DV`, `gaId = G-TQ75J930G5` |
 | D-6 | Мини-сайт из 8 страниц | ✅ | 8 страниц + 2 коллекции + 7 моделей = 16 URL в `sitemap.xml` основного сайта; плюс 16 городских мини-сайтов с тем же каталогом (всего 234 `index.html` в мультисборке) |
 | D-7 | Правки контента через веб-интерфейс GitHub | 🟡 | контент в Markdown/YAML, есть архетипы; инструкции для владелицы нет |
 | D-8 | ИП, УСН, облачная ККТ, СДЭК | 🟡 | отражено в текстах (доставка включена в цену, примерка при получении, самовывоз в Екатеринбурге, наложенный платёж); ККТ/ОФД/реестр заказов — вне кода (L-08, L-09) |
@@ -103,7 +103,7 @@
 | FR-11 | 404 со ссылками на каталог и 4 мессенджера | 🟡 | каталог + «на главную» + 3 канала через `contact-buttons.html` (VK, Telegram, WhatsApp); MAX появится со ссылкой-приглашением |
 | FR-12 | Уникальные title/description, canonical, OG 1200×630 | ✅ | `og:image` и `twitter:image` на всех страницах; общее превью `static/og/og-cover.jpg` 1200×630 JPG, `check_og.py --strict` — 0 предупреждений |
 | FR-13 | JSON-LD Organization/Product/BreadcrumbList/FAQPage | ✅ | `partials/seo-jsonld.html` (+`Place` в городской сборке); 22.12.2026 Rich Results Test: 5 валидных элементов, критических ошибок нет; non-critical закрыты (`Organization.image`, `hasMerchantReturnPolicy` на Organization, `shippingDetails` по срокам городов), остались рекомендации без подтверждённых фактов (`streetAddress`/`postalCode`, `review`/`aggregateRating`) |
-| FR-14 | Метрика + Вебвизор, 6 целей; Google Tag Manager | 🟡 | `metrikaId = 114730476` и `gtmId = GTM-NHP642DV` заданы, оба грузятся только после согласия; цели в Метрике и тег GA4 в GTM не заведены и не проверены; добавлены e-commerce-события (см. 2.9) |
+| FR-14 | Метрика + Вебвизор, 6 целей; Google Tag Manager и GA4 | 🟡 | `metrikaId = 114730476`, `gtmId = GTM-NHP642DV` и `gaId = G-TQ75J930G5` заданы, все грузятся только после согласия; цели в Метрике и отправка данных в GA4 не проверены; добавлены e-commerce-события (см. 2.9) |
 | FR-15 | WCAG 2.1 AA | 🟡 | skip-link, focus-visible, 44 px, alt; аудита контраста не было |
 | FR-16 | Нет `<form>`, полей ввода и POST | ✅ | фильтр переведён на `div role="group"` 07.11; `<form>` на сайте нет |
 
@@ -170,8 +170,9 @@
 | --- | --- | --- |
 | Метрика + Вебвизор, только после согласия | ✅ | `assets/js/consent.js`; `metrikaId = 114730476` |
 | Настройки счётчика (clickmap, trackLinks, accurateTrackBounce, webvisor) | ✅ | `loadMetrika()`, `ecommerce: true` |
-| Google Tag Manager (GTM-NHP642DV), только после согласия | ✅ | `assets/js/consent.js` (`loadGoogleTag()`, `gtmId = GTM-NHP642DV`); dev-стенд — пустой `HUGO_PARAMS_GTMID`; тег GA4 внутри контейнера GTM не проверялся |
-| События целей в `dataLayer` для GTM | ✅ | `trackGoal()` пушит `{ event: "mm_goal", goal, … }` после загрузки GTM |
+| Google Tag Manager (GTM-NHP642DV), только после согласия | ✅ | `assets/js/consent.js` (`loadGoogleTag()`, `gtmId = GTM-NHP642DV`); dev-стенд — пустой `HUGO_PARAMS_GTMID` |
+| Google Analytics 4 (G-TQ75J930G5), только после согласия | 🟡 | `loadGoogleTag()` подключает `gtag.js` и вызывает `gtag('config', gaId)`; dev-стенд — пустой `HUGO_PARAMS_GAID`; отправка данных в GA4 не проверялась; проверить, что в GTM нет второго тега GA4 на тот же поток |
+| События целей в `dataLayer` для GTM и GA4 | ✅ | `trackGoal()` пушит `{ event: "mm_goal", goal, … }` для GTM и вызывает `gtag('event', goal, params)` для GA4 |
 | Цели `click_tg`, `click_vk`, `click_wa`, `click_max`, `model_cta` | ✅ | `main.js`, `data-channel`/`data-goal` |
 | Цель `scroll_75` | ✅ | добавлена 07.11 (`initScrollDepth`) |
 | E-commerce события Метрики | ✅ | `assets/js/ecommerce.js` + `data-ec-*` (`partials/product-data.html`): `impressions`, `click`, `detail`, `currencyCode: RUB`; `add`/`remove`/`purchase` не используются — корзины нет |
@@ -286,7 +287,7 @@
 2. Городские факты: ПВЗ, сроки доставки, отзывы — города открыты 22.12.2026 (`ready: true`), но `pickup_points` пусты и сроки «Уточняю при оформлении»; DNS поддоменов и wildcard TLS для `*.stilgrad.ru` — вне кода.
 3. Адрес ИП: подтвердить (сейчас только в политике ПД) и продублировать в оферте, `/delivery/` и футере.
 4. Ссылка-приглашение MAX в `data/contacts.yaml` (D-4, FR-7); Telegram, VK, WhatsApp и e-mail заполнены.
-5. Создание 6 целей в Метрике (FR-14) и настройка тега Google Analytics (GA4) внутри контейнера GTM `GTM-NHP642DV`; номера счётчика `114730476` и контейнера уже заданы.
+5. Создание 6 целей в Метрике (FR-14) и проверка потока Google Analytics 4 `G-TQ75J930G5` (исключить дублирующий тег GA4 внутри контейнера GTM `GTM-NHP642DV`); номера счётчика `114730476`, контейнера и потока уже заданы.
 6. Отзывы с письменным согласием (блок 10 главной, `data/reviews.yaml`, L-12).
 7. Проверка юристом оферты, политики и условий доставки (L-03…L-05), уведомление РКН (L-02).
 8. Облачная ККТ, ФН, договор с ОФД и реестр заказов (L-08, L-09).

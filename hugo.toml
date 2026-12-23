@@ -55,9 +55,12 @@ disableKinds = ["taxonomy", "term", "rss"]
 
   # Аналитика: счётчики грузятся только после согласия на cookie (п. 2.9).
   metrikaId = "114730476"
-  # Google Tag Manager (docs/tz.md, п. 7). Контейнер GTM; тег Google Analytics
-  # (GA4) настраивается внутри него. Пусто — не подключается (dev-стенд).
+  # Google Tag Manager (docs/tz.md, п. 7). Контейнер GTM; пусто — не подключается
+  # (dev-стенд).
   gtmId = "GTM-NHP642DV"
+  # Идентификатор потока данных Google Analytics 4 (gtag.js). Подключается
+  # только после согласия; пусто — не подключается (dev-стенд).
+  gaId = "G-TQ75J930G5"
 
   # Глобальный оверрайд OG-превью (он же Organization.logo). Путь в static/ или assets/.
   # Пусто — превью берётся со страницы: og_image → ogImageDefault → images[0] → hero.image.

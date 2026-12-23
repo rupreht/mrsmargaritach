@@ -78,13 +78,14 @@ jobs:
         # нужен — медиа генерируется прямо в dist/ и раздаётся с dev-хоста, чтобы
         # превью показывало и новые фото. HUGO_PARAMS_NOINDEX — env-оверрайд
         # hugo.toml: стенд закрыт от индексации, даже если noindex снимут.
-        # HUGO_PARAMS_METRIKAID и HUGO_PARAMS_GTMID — пустые id: loadMetrika() и
-        # loadGoogleTag() выходят сразу, поэтому визиты превью не попадают в
-        # статистику Метрики и Google Tag Manager прода.
+        # HUGO_PARAMS_METRIKAID, HUGO_PARAMS_GTMID и HUGO_PARAMS_GAID — пустые id:
+        # loadMetrika() и loadGoogleTag() выходят сразу, поэтому визиты превью не
+        # попадают в статистику Метрики, Google Tag Manager и GA4 прода.
         env:
           HUGO_PARAMS_NOINDEX: "true"
           HUGO_PARAMS_METRIKAID: ""
           HUGO_PARAMS_GTMID: ""
+          HUGO_PARAMS_GAID: ""
         run: |
           hugo --minify --gc --environment production \
             --baseURL "$DEV_BASE_URL" --destination dist

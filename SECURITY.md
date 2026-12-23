@@ -64,10 +64,11 @@
   личном обращении посетителя по телефону или e-mail. Политика —
   `content/privacy/index.md`.
 - **Аналитика не грузится без согласия.** `assets/js/consent.js` подключает
-  `tag.js` и `gtm.js` только при `analytics: true` в `localStorage`
+  `tag.js`, `gtm.js` и `gtag/js` только при `analytics: true` в `localStorage`
   (`mm_consent_v1`); отказ («Только необходимые») оставляет счётчики
-  выключенными. Внешние ресурсы на страницах — только Метрика и Google Tag
-  Manager. Шрифты системные, внешних CDN шрифтов и скриптов нет.
+  выключенными. Внешние ресурсы на страницах — только Метрика, Google Tag
+  Manager и Google Analytics. Шрифты системные, внешних CDN шрифтов и скриптов
+  нет.
 - **CSP разрешает inline-стили.** В `style-src` есть `'unsafe-inline'` — это
   осознанный компромисс; `script-src` ограничен `'self'`,
   `https://cdn.stilgrad.ru`, `https://mc.yandex.ru` и

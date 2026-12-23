@@ -52,30 +52,50 @@ function loadMetrika(id) {
   });
 }
 
-/* Google Tag Manager: контейнер подключается динамически, только после согласия.
-   Тег Google Analytics (GA4) настраивается внутри контейнера GTM. */
-function loadGoogleTag(id) {
-  if (!id || window.__mmGtmLoaded) return;
-  window.__mmGtmLoaded = true;
+/* Google Tag Manager и Google Analytics 4 (gtag.js): подключаются динамически,
+   только после согласия. Оба скрипта используют общий dataLayer. */
+function loadGoogleTag(gtmId, gaId) {
+  const hasGtm = gtmId && !window.__mmGtmLoaded;
+  const hasGa = gaId && !window.__mmGaLoaded;
+  if (!hasGtm && !hasGa) return;
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () {
     window.dataLayer.push(arguments);
   };
-  // Обязательное событие GTM: без него не срабатывают встроенные триггеры
-  // Container Loaded / Page View.
-  window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
 
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
-  document.head.appendChild(script);
+  if (hasGtm) {
+    window.__mmGtmLoaded = true;
+    // Обязательное событие GTM: без него не срабатывают встроенные триггеры
+    // Container Loaded / Page View.
+    window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
+    document.head.appendChild(script);
+  }
+
+  if (hasGa) {
+    window.__mmGaLoaded = true;
+    window.gtag("js", new Date());
+    window.gtag("config", gaId);
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+    document.head.appendChild(script);
+  }
 }
 
 export function trackGoal(goal, params) {
   if (window.__mmGtmLoaded) {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event: "mm_goal", goal, ...(params || {}) });
+  }
+
+  if (window.__mmGaLoaded && typeof window.gtag === "function") {
+    window.gtag("event", goal, params || {});
   }
 
   if (typeof window.ym !== "function") return;
@@ -88,9 +108,10 @@ export function initConsent() {
   const banner = document.querySelector("[data-consent-banner]");
   const metrikaId = banner?.dataset.metrikaId || "";
   const gtmId = banner?.dataset.gtmId || "";
+  const gaId = banner?.dataset.gaId || "";
   const loadAnalytics = () => {
     loadMetrika(metrikaId);
-    loadGoogleTag(gtmId);
+    loadGoogleTag(gtmId, gaId);
   };
   const stored = readConsent();
 
