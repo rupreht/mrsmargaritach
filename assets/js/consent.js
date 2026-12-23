@@ -1,4 +1,5 @@
-/* Счётчик Яндекс.Метрики: грузится только после согласия (FR-10, п. 2.9). */
+/* Счётчики аналитики (Яндекс.Метрика и Google Analytics): грузятся только
+   после согласия (FR-10, п. 2.9). */
 const CONSENT_KEY = "mm_consent_v1";
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -51,7 +52,29 @@ function loadMetrika(id) {
   });
 }
 
+/* Google Analytics 4 (gtag.js): подключается динамически, только после согласия. */
+function loadGoogleAnalytics(gaId) {
+  if (!gaId || window.__mmGaLoaded) return;
+  window.__mmGaLoaded = true;
+
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () {
+    window.dataLayer.push(arguments);
+  };
+  window.gtag("js", new Date());
+  window.gtag("config", gaId);
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+  document.head.appendChild(script);
+}
+
 export function trackGoal(goal, params) {
+  if (window.__mmGaLoaded && typeof window.gtag === "function") {
+    window.gtag("event", goal, params || {});
+  }
+
   if (typeof window.ym !== "function") return;
   const id = document.body.dataset.metrikaId;
   if (!id) return;
@@ -61,10 +84,15 @@ export function trackGoal(goal, params) {
 export function initConsent() {
   const banner = document.querySelector("[data-consent-banner]");
   const metrikaId = banner?.dataset.metrikaId || "";
+  const gaId = banner?.dataset.gaId || "";
+  const loadAnalytics = () => {
+    loadMetrika(metrikaId);
+    loadGoogleAnalytics(gaId);
+  };
   const stored = readConsent();
 
   if (stored) {
-    if (stored.analytics) loadMetrika(metrikaId);
+    if (stored.analytics) loadAnalytics();
     return;
   }
 
@@ -77,7 +105,7 @@ export function initConsent() {
     if (!button) return;
     const analytics = button.dataset.consent === "accept";
     saveConsent(analytics);
-    if (analytics) loadMetrika(metrikaId);
+    if (analytics) loadAnalytics();
     banner.hidden = true;
     document.body.classList.remove("has-cookie-banner");
   });

@@ -53,8 +53,11 @@ disableKinds = ["taxonomy", "term", "rss"]
   declarationNumber = "ЕАЭС N RU Д-RU.РА10.В.84620/23"
   declarationDate = "28.12.2023"
 
-  # Аналитика: счётчик грузится только после согласия на cookie (п. 2.9).
+  # Аналитика: счётчики грузятся только после согласия на cookie (п. 2.9).
   metrikaId = "114730476"
+  # Идентификатор потока данных Google Analytics 4 (gtag.js). Подключается
+  # только после согласия; пусто — не подключается (dev-стенд).
+  gaId = "G-TQ75J930G5"
 
   # Глобальный оверрайд OG-превью (он же Organization.logo). Путь в static/ или assets/.
   # Пусто — превью берётся со страницы: og_image → ogImageDefault → images[0] → hero.image.

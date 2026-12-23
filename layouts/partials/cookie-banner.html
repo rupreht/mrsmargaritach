@@ -1,7 +1,7 @@
 {{- /* Cookie-баннер с предварительным согласием (FR-10, п. 2.9).
-       Показывается только при отсутствии сохранённого решения; Метрика
-       загружается из assets/js/consent.js и только после «Принять». */ -}}
-<div class="cookie-banner" data-consent-banner data-metrika-id="{{ site.Params.metrikaId }}" hidden>
+       Показывается только при отсутствии сохранённого решения; Метрика и
+       Google Analytics загружаются из assets/js/consent.js и только после «Принять». */ -}}
+<div class="cookie-banner" data-consent-banner data-metrika-id="{{ site.Params.metrikaId }}" data-ga-id="{{ site.Params.gaId }}" hidden>
   <p class="cookie-banner__text">
     Мы используем cookie, чтобы понимать, какие модели интересны. Аналитика включается только с вашего согласия.
     <a href="{{ "/privacy/" | relURL }}">Политика конфиденциальности</a>.

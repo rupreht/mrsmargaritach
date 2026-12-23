@@ -206,3 +206,16 @@
 
 - Онлайн-оплаты, корзины, личного кабинета и форм сбора данных на сайте нет.
 - Цены и наличие указаны на сайте (2 700 ₽, «Флэт Уайт» — 5 600 ₽; все модели в наличии) и подтверждаются в личном диалоге.
+
+## 7. google.com
+
+### analytics
+
+```html
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NHP642DV"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+```
