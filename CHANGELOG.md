@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.2.5] — 2026-12-23
+
 ### Added
 
 - **Google Analytics 4**: по примеру из `docs/tz.md` (п. 7) добавлен поток GA4 `G-TQ75J930G5` — параметр `gaId` в `hugo.toml` (`params`). От контейнера GTM `GTM-NHP642DV` отказались, чтобы не настраивать тег GA4 внутри GTM и не рисковать двойным учётом: `gtag.js` подключается напрямую. `assets/js/consent.js` (функция `loadGoogleAnalytics()`) загружает `https://www.googletagmanager.com/gtag/js?id=…` и вызывает `gtag('js', new Date())`, `gtag('config', gaId)` только после согласия в cookie-баннере (`analytics: true` в `mm_consent_v1`); до согласия и при «Только необходимые» запросов к `googletagmanager.com` нет. ID передаётся на страницу через `data-ga-id` в `layouts/partials/cookie-banner.html`; на dev-стенде `.github/workflows/dev.yml` задаёт пустой `HUGO_PARAMS_GAID`, поэтому визиты превью не попадают в GA4. `trackGoal()` после загрузки GA4 отправляет цели событием `gtag('event', goal, params)`. CSP в `static/.htaccess`, `deploy/nginx.conf` и `docker/site-common.conf` расширен хостами `https://*.googletagmanager.com` (`script-src`, `img-src`, `connect-src`), `https://*.google-analytics.com` и `https://*.analytics.google.com` (`img-src`, `connect-src`). Синхронизированы `content/privacy/index.md` (редакция 23.12.2026: Google Analytics, обработка данных Google LLC вне РФ), `README.md`, `SECURITY.md`, `docs/implementation_plan.md` (2.7, 2.9, 2.10, критерий 4), `docs/implementation_checklist.md` (FR-14, 2.9, критерий 4, L-07, блокер 5). Проверено: `bash scripts/build.sh dist`, `python3 scripts/check_og.py dist --strict`, `npx html-validate@11.21.1` по собранным HTML.
