@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.2.7] — 2026-12-26
+
 ### Fixed
 
 - **Переключатель городов: не работал пункт «Основной сайт»**: в `assets/js/main.js` (`initCitySwitcher`) белый список хостов `allowedHosts` для проверки URL перехода строился только по серверным `<option>` (`layouts/partials/city-switcher.html`) — в них были лишь 16 городских поддоменов. Пункт «Основной сайт» со значением `site.Params.mainBaseURL` (`https://stilgrad.ru/`) добавляется позже из `cities.json` на CDN, его хост `stilgrad.ru` в белый список не попадал, `getSafeNavigationUrl()` возвращал `null` и `select` не переходил (ограничение появилось вместе с фиксом CodeQL `14c381e`). Теперь хост основного сайта добавляется в `allowedHosts` из `data-main-url` (проверка схемы `http`/`https` сохранена, посторонние хосты по-прежнему отбрасываются), а в серверный список и `<noscript>`-фолбэк добавлен пункт «Основной сайт» — переключатель работает и до загрузки `cities.json`, и без JS. Проверено: `bash scripts/build.sh dist` (250 `index.html`, без ошибок), в `dist/index.html` выбран пункт «Основной сайт», в `dist/cities/ekb/index.html` он есть в списке; `python3 scripts/check_og.py dist --strict` (267 страниц, 0 ошибок и предупреждений), `html-validate@11.21.1` (0 ошибок), `node --check assets/js/main.js`.
