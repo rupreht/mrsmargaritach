@@ -87,6 +87,18 @@ function initCitySwitcher() {
   if (!select) return;
 
   const host = window.location.hostname;
+  const mainURL = select.dataset.mainUrl || "";
+  const hostOf = (value) => {
+    if (!value) return null;
+    try {
+      const parsed = new URL(value, window.location.origin);
+      const isHttp = parsed.protocol === "http:" || parsed.protocol === "https:";
+      return isHttp ? parsed.hostname : null;
+    } catch (error) {
+      return null;
+    }
+  };
+
   const selectByHost = () => {
     const option = Array.from(select.options).find((item) => {
       try {
@@ -98,17 +110,15 @@ function initCitySwitcher() {
     if (option) select.value = option.value;
   };
 
+  /* Белый список хостов: города из списка + основной сайт (его пункт
+     добавляется из cities.json, поэтому в серверных опциях его нет). */
   const allowedHosts = new Set(
     Array.from(select.options)
-      .map((item) => {
-        try {
-          return item.value ? new URL(item.value, window.location.origin).hostname : null;
-        } catch (error) {
-          return null;
-        }
-      })
+      .map((item) => hostOf(item.value))
       .filter(Boolean)
   );
+  const mainHost = hostOf(mainURL);
+  if (mainHost) allowedHosts.add(mainHost);
 
   const getSafeNavigationUrl = (value) => {
     if (!value) return null;
@@ -129,7 +139,6 @@ function initCitySwitcher() {
   });
 
   const url = select.dataset.citiesUrl;
-  const mainURL = select.dataset.mainUrl || "";
   if (!url || !window.fetch) return;
 
   fetch(url, { credentials: "omit" })
