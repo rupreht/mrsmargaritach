@@ -149,6 +149,13 @@ jobs:
             test -f "public/cities/$code/catalog/classic/index.html"
             test -f "public/cities/$code/about/index.html"
           done
+          # Ссылки на юридические документы с городов — абсолютные на основной домен
+          # (docs/SEO.md): относительные /offer/ и /privacy/ там дают 404.
+          if grep -RE 'href="/(offer|privacy)/' public/cities/ >/dev/null; then
+            echo "На городских страницах есть относительные ссылки на /offer/ или /privacy/"
+            grep -RE 'href="/(offer|privacy)/' public/cities/ | head -5
+            exit 1
+          fi
           echo "Городские сборки и CDN-набор на месте"
 
       - name: Open Graph
@@ -188,6 +195,7 @@ jobs:
           test -f public/404.html
           test -f public/sitemap.xml
           test -f public/favicon.svg
+          test -f public/favicon.ico
           test -f public/.htaccess
           test -f public/robots.txt
 

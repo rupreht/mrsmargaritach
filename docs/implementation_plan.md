@@ -223,7 +223,7 @@ mrsmargaritach/
 │   ├── js/{main,consent,ecommerce,filters}.js
 │   └── photo/hero.jpg            # hero главной и og-превью
 ├── archetypes/{default,model,collection,city}.md
-├── static/{favicon.svg,.htaccess,og/og-cover.jpg}
+├── static/{favicon.svg,favicon.ico,.htaccess,og/og-cover.jpg}
 ├── deploy/{nginx.conf,cdn.htaccess}
 ├── scripts/{build.sh,deploy.sh,run-city.sh,check_og.py,build_cities_json.py,list_domains.py,sync_city_domains.py}
 ├── Dockerfile, compose.yaml, Taskfile.yaml, docker/
@@ -524,7 +524,7 @@ seo:
 6. `scripts/check_og.py public --strict` — проверка OG-разметки.
 7. `html-validate@11.21.1` по всем HTML сборки — блокирующий шаг.
 8. Lighthouse CI (`@lhci/cli`, `.lighthouserc.cjs`): разделы основного сайта, по одной карточке из каждой коллекции, городские лендинги Москвы и Екатеринбурга. Пороги `warn` — сборку не блокирует.
-9. Проверка ключевых файлов сборки: `index.html`, `404.html`, `sitemap.xml`, `robots.txt`, `.htaccess`, `favicon.svg`.
+9. Проверка ключевых файлов сборки: `index.html`, `404.html`, `sitemap.xml`, `robots.txt`, `.htaccess`, `favicon.svg`, `favicon.ico`.
 
 Проверка ссылок (`lychee`) вынесена в отдельный `links.yml`: ручной запуск и ночной cron, отчёт — в issue. В `ci.yml` она не входит, потому что ходит по уже развёрнутым доменам и даёт ложные падения на push/PR.
 

@@ -164,7 +164,8 @@ assets/
   js/                          main, consent (Метрика и GA4 после согласия), ecommerce, filters
   photo/                       фото для страниц вне бандлов: photo/hero.jpg на главной
 archetypes/                    шаблоны новых страниц: default, model, collection, city
-static/favicon.svg
+static/favicon.svg             иконка сайта (SVG)
+static/favicon.ico             иконка сайта для браузеров и краулеров (16/32/48)
 static/og/og-cover.jpg         общее OG-превью 1200×630 (копия hero главной)
 static/.htaccess               Apache-конфиг основного сайта и городов (заголовки, кэш, 404)
 deploy/nginx.conf              конфиг хостинга (nginx)
@@ -237,8 +238,8 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 - `scripts/deploy.sh` — раскладывает один релиз по всем виртуальным хостам: основной сайт (`stilgrad.ru`), города (`<code>.stilgrad.ru`) и CDN (`cdn.stilgrad.ru` — медиа + `cities.json`). Из основного и городских хостов изображения исключаются (они на CDN), кроме общего OG-превью `/og/og-cover.jpg` — оно нужно на самих хостах для `og:image` и `Organization.image` (rsync `--include` до исключений по расширениям). `<host>/releases/<RELEASE>/` (rsync без `--delete` и с `--checksum` — перезаливка только реально изменённых файлов, повторный деплой того же тега идемпотентен), атомарный симлинк `www -> releases/<RELEASE>`, prune старых релизов и `touch <host>/reload`. ssh вызывается только неинтерактивно (`BatchMode`, `ConnectTimeout`, `ServerAlive*`), поэтому шаг не висит на приглашениях пароля/подтверждения ключа, а предупреждение о пост-квантовом KEX не засоряет лог; `RSYNC_TIMEOUT` (по умолчанию 600 с) обрывает залипшую передачу, `--stats` показывает объём по каждому хосту, ошибки подписаны именем хоста и шагом (доступ по SSH, rsync, переключение `www`).
 - `scripts/build_cities_json.py` — генерирует `cities.json` (список всех городов) для CDN и выпадающего переключателя.
 - `python3 scripts/sync_city_domains.py` — сверка `data/cities.yaml` с таблицей (запускается в CI).
-- nginx (`deploy/nginx.conf`) — `map $host $city_dir` подставляет root, алиасы отдают 301 на канонический хост; отдельный `server` для `cdn.stilgrad.ru` (CORS + вечный кэш медиа).
-- Apache (`static/.htaccess` + `deploy/cdn.htaccess`) — те же правила без nginx: security-заголовки, кэш (immutable для хэшированных ассетов, no-cache для HTML), `ErrorDocument 404`, CORS и кэш медиа на CDN. Редиректы (www→apex, http→https, алиасы городов) и HTTPS настраиваются в панели хостинга.
+- nginx (`deploy/nginx.conf`) — `map $host $city_dir` подставляет root, алиасы отдают 301 на канонический хост; прямые заходы на городские `/offer/` и `/privacy/` — 301 на `stilgrad.ru` (юр. документы живут на основном домене); отдельный `server` для `cdn.stilgrad.ru` (CORS + вечный кэш медиа).
+- Apache (`static/.htaccess` + `deploy/cdn.htaccess`) — те же правила без nginx: security-заголовки, кэш (immutable для хэшированных ассетов, no-cache для HTML), `ErrorDocument 404`, редирект городских `/offer/` и `/privacy/` на `stilgrad.ru` (mod_rewrite, только для городских хостов), CORS и кэш медиа на CDN. Редиректы (www→apex, http→https, алиасы городов) и HTTPS настраиваются в панели хостинга.
 
 ### CDN и общий каталог
 

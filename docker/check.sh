@@ -160,6 +160,13 @@ for code in $(python3 scripts/list_domains.py --column main --domain stilgrad.ru
     test -f "$DIST/cities/$code/catalog/index.html"
     test -f "$DIST/cities/$code/catalog/classic/index.html"
 done
+# Ссылки на юридические документы с городов — абсолютные на основной домен
+# (docs/SEO.md): относительные /offer/ и /privacy/ там дают 404.
+if grep -RE 'href="/(offer|privacy)/' "$DIST/cities/" >/dev/null; then
+    echo "На городских страницах есть относительные ссылки на /offer/ или /privacy/"
+    grep -RE 'href="/(offer|privacy)/' "$DIST/cities/" | head -5
+    exit 1
+fi
 echo "Городские сборки и CDN-набор на месте"
 
 step "Open Graph"
@@ -191,6 +198,7 @@ test -f "$DIST/index.html"
 test -f "$DIST/404.html"
 test -f "$DIST/sitemap.xml"
 test -f "$DIST/favicon.svg"
+test -f "$DIST/favicon.ico"
 test -f "$DIST/.htaccess"
 test -f "$DIST/cdn/.htaccess"
 test -f "$DIST/robots.txt"
