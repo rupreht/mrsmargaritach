@@ -7,6 +7,15 @@
 DirectoryIndex index.html
 AddDefaultCharset utf-8
 
+# Юридические документы (оферта, политика ПД) живут на основном домене
+# (docs/SEO.md): прямые заходы на городской поддомен — 301 на stilgrad.ru.
+# Условие по хосту: на основном сайте и dev-стенде эти страницы есть локально.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^(moscow|spb|nsk|ekb|kazan|krsk|nn|chel|ufa|krd|samara|rostov|omsk|voronezh|perm|vlg)\.stilgrad\.ru$ [NC]
+  RewriteRule ^(offer|privacy)/?$ https://stilgrad.ru/$1/ [R=301,L]
+</IfModule>
+
 # Сжатие (обычно уже включено на хостинге).
 <IfModule mod_deflate.c>
   <IfModule mod_filter.c>

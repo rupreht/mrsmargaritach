@@ -1,3 +1,7 @@
+{{- /* Юридические документы (оферта, политика ПД) живут на основном домене
+       (docs/SEO.md): на городских поддоменах ссылки ведут на mainBaseURL. */ -}}
+{{- $legalBase := "/" -}}
+{{- if site.Params.cityCode }}{{ $legalBase = site.Params.mainBaseURL }}{{ end -}}
 <footer class="site-footer">
   <div class="container site-footer__grid">
     <div class="site-footer__col">
@@ -20,13 +24,8 @@
       <h2 class="site-footer__title">Документы</h2>
       <ul class="site-footer__list">
         <li><a href="{{ "/delivery/" | relURL }}">Доставка и возврат</a></li>
-        {{- if site.Params.cityCode }}
-        <li><a href="{{ printf "%soffer/" site.Params.mainBaseURL }}">Публичная оферта</a></li>
-        <li><a href="{{ printf "%sprivacy/" site.Params.mainBaseURL }}">Политика конфиденциальности</a></li>
-        {{- else }}
-        <li><a href="{{ "/offer/" | relURL }}">Публичная оферта</a></li>
-        <li><a href="{{ "/privacy/" | relURL }}">Политика конфиденциальности</a></li>
-        {{- end }}
+        <li><a href="{{ printf "%soffer/" $legalBase }}">Публичная оферта</a></li>
+        <li><a href="{{ printf "%sprivacy/" $legalBase }}">Политика конфиденциальности</a></li>
         <li><button class="link-button" type="button" data-consent-settings>Настройки cookie</button></li>
       </ul>
     </div>
@@ -53,6 +52,6 @@
   </div>
 
   <div class="container site-footer__legal">
-    <p>© {{ now.Year }} {{ site.Params.brand }}. Условия продажи — в <a href="{{ "/offer/" | relURL }}">публичной оферте</a>.</p>
+    <p>© {{ now.Year }} {{ site.Params.brand }}. Условия продажи — в <a href="{{ printf "%soffer/" $legalBase }}">публичной оферте</a>.</p>
   </div>
 </footer>
