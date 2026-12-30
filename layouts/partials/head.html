@@ -5,14 +5,10 @@ site.Params.brand) -}}
 {{- $description := .Description | default site.Params.description -}}
 {{- with .Params.seo }}{{ with .description }}{{ $description = . }}{{ end }}{{ end -}}
 {{- $description = $description | replaceRE "[\r\n]+" " " | strings.TrimSpace | safeHTML -}}
-{{- /* Каноникал: карточки моделей и страница «О бренде» на городских поддоменах
-       указывают на основной домен — контент одинаковый на всех сайтах, дубли не
-       индексируются. Городские лендинги/доставка/вопросы остаются self-canonical. */ -}}
-{{- $sharedOnCity := or (eq .Section "catalog") (hasPrefix .RelPermalink "/about/") -}}
-{{- $canonical := .Permalink -}}
-{{- if and site.Params.cityCode $sharedOnCity .IsPage (not (in (slice "city" "city-catalog") .Type)) -}}
-  {{- $canonical = printf "%s%s" site.Params.mainBaseURL (strings.TrimPrefix "/" .RelPermalink) -}}
-{{- end -}}
+{{- /* Каноникал: общий каталог (корень, коллекции, карточки) и «О бренде» на
+       городских поддоменах указывают на основной домен — см.
+       partials/canonical.html. Городские лендинги/доставка/вопросы — self. */ -}}
+{{- $canonical := partial "canonical.html" . -}}
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
