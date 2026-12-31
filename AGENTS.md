@@ -99,9 +99,11 @@ CI (`.github/workflows/ci.yml`) — это и есть тестовый набо
   rostov, samara, spb, ufa, vlg, voronezh`. Источник доменов и алиасов —
   `alias.stilgrad.md` (канонический хост = колонка «Основной домен»); факты —
   `data/cities.yaml`; контент — `city-content/<code>/`; конфиг — `city-config/<code>.toml`.
-  Каталог и `/about/` общие для основного сайта и городов: `scripts/build.sh` и
-  `scripts/run-city.sh` монтируют `content/catalog` и `content/about` в города.
-  На городах canonical карточек и `/about/` ведёт на `mainBaseURL`. `ready: false`
+  Каталог и `/about/` монтируются в города из `content/catalog` и `content/about`
+  (`scripts/build.sh`, `scripts/run-city.sh`). У каждого города каталог свой для
+  поиска: корень, коллекции и карточки self-canonical на городе и входят в его
+  `sitemap.xml` (уникальные title/description и блок доставки города). На
+  `mainBaseURL` канонизирована только общая `/about/`. `ready: false`
   влияет только на индексацию, в переключателе показываются все 16 городов.
 - **CDN**: медиа (`catalog/`, `photo/`) генерируется один раз в `dist/cdn/` и
   раздаётся с `cdn.stilgrad.ru`; все хосты ссылаются через `partials/cdn-url.html`

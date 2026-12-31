@@ -5,9 +5,24 @@ site.Params.brand) -}}
 {{- $description := .Description | default site.Params.description -}}
 {{- with .Params.seo }}{{ with .description }}{{ $description = . }}{{ end }}{{ end -}}
 {{- $description = $description | replaceRE "[\r\n]+" " " | strings.TrimSpace | safeHTML -}}
-{{- /* Каноникал: общий каталог (корень, коллекции, карточки) и «О бренде» на
-       городских поддоменах указывают на основной домен — см.
-       partials/canonical.html. Городские лендинги/доставка/вопросы — self. */ -}}
+{{- /* Каталог у каждого города свой: уникальные title/description с городом и
+       сроком доставки (факты — data/cities.yaml), плюс блок доставки в
+       шаблоне. «О бренде» остаётся общим и канонизируется на основной домен. */ -}}
+{{- $city := partial "city-data.html" . -}}
+{{- if and $city (eq .Section "catalog") -}}
+  {{- if .IsPage -}}
+    {{- $title = printf "%s с доставкой %s" .Title $city.name_to -}}
+    {{- $description = printf "%s Доставка %s: %s." $description $city.name_to $city.delivery_days | safeHTML -}}
+  {{- else if eq .RelPermalink "/catalog/" -}}
+    {{- $title = printf "Каталог рубашек 54–74 с доставкой %s" $city.name_to -}}
+    {{- $description = printf "%s Доставка %s: %s." (.Description | plainify | strings.TrimSpace) $city.name_to $city.delivery_days | safeHTML -}}
+  {{- else -}}
+    {{- $title = printf "%s с доставкой %s" .Title $city.name_to -}}
+    {{- $description = printf "%s Доставка %s: %s." $description $city.name_to $city.delivery_days | safeHTML -}}
+  {{- end -}}
+{{- end -}}
+{{- /* Каноникал: у города свой каталог (self-canonical), общая только
+       страница «О бренде» — см. partials/canonical.html. */ -}}
 {{- $canonical := partial "canonical.html" . -}}
 <head>
   <meta charset="utf-8">

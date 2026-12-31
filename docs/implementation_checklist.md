@@ -62,7 +62,7 @@
 | `/privacy/` | 🟡 | структура 3.13, редакция от 24.11.2026, реквизиты и адрес заполнены; проверки юриста не было |
 | `/offer/` | ✅ | утверждённая редакция от 02.12.2026, черновик снят |
 | `/404.html` | ✅ | каталог, главная, каналы связи (VK, Telegram, WhatsApp) |
-| `/sitemap.xml`, `/robots.txt` | ✅ | sitemap от Hugo (`layouts/sitemap.xml`): 16 URL основного сайта, у городов только self-canonical страницы (лендинг, `/delivery/`, `/faq/` — общий каталог и `/about/` канонизированы на основной домен и в городскую sitemap не входят, 31.12.2026; проверка `scripts/check_sitemap.py` в CI), robots с `Disallow` при `noindex`; с 22.12.2026 `noindex = false` → `Allow: /` + `Sitemap`; у каждого города свои `sitemap.xml` и `robots.txt` |
+| `/sitemap.xml`, `/robots.txt` | ✅ | sitemap от Hugo (`layouts/sitemap.xml`): 16 URL основного сайта, у городов 13 self-canonical URL (лендинг, `/delivery/`, `/faq/`, каталог, коллекции, карточки — `/about/` канонизирована на основной домен и в городскую sitemap не входит, 31.12.2026; проверка `scripts/check_sitemap.py` в CI), robots с `Disallow` при `noindex`; с 22.12.2026 `noindex = false` → `Allow: /` + `Sitemap`; у каждого города свои `sitemap.xml` и `robots.txt` |
 | RSS | ✅ | отключён (`disableKinds`) |
 | Городские поддомены `/cities/<code>/` | ✅ | 16 городов: лендинг, «Доставка и примерка», «Вопросы», полный каталог; `ready: true` с 22.12.2026 → индексация открыта |
 | CDN-набор `/cdn/` | ✅ | медиа `catalog/`, `photo/`, `cities.json`, `.htaccess`; деплоится только на `cdn.stilgrad.ru` |
@@ -153,10 +153,10 @@
 | Пункт | Статус | Комментарий |
 | --- | --- | --- |
 | Уникальные title/description | ✅ | из front matter + `seo.*`; в городах — из `data/cities.yaml` |
-| Canonical на всех страницах | ✅ | `partials/canonical.html` (используют `head.html`, `sitemap.xml`, `seo-jsonld.html`); на городах общий каталог (корень, коллекции, карточки) и `/about/` — canonical на основной домен, городские лендинг/доставка/вопросы — self (31.12.2026) |
+| Canonical на всех страницах | ✅ | `partials/canonical.html` (используют `head.html`, `sitemap.xml`, `seo-jsonld.html`); на городах каталог (корень, коллекции, карточки), лендинг, доставка и вопросы — self-canonical, на основной домен — только `/about/` (31.12.2026) |
 | OG + Twitter Card | ✅ | `og:image` 1200×630 JPG (`static/og/og-cover.jpg`), размеры, alt и `twitter:image` на всех страницах; карточки моделей берут общее превью вместо портретных WebP-обложек |
-| JSON-LD: Organization, Product, BreadcrumbList, FAQPage | ✅ | `partials/seo-jsonld.html`; в городской сборке добавляется `Place`; у Organization — `image` (общее превью) и `hasMerchantReturnPolicy` (возврат 7 дней), у Offer — `shippingDetails`, если срок доставки города известен (22.12.2026); на общих городских страницах URL в `Offer` и `BreadcrumbList` — canonical на основной домен (31.12.2026) |
-| `sitemap.xml` | ✅ | 16 URL основного сайта; у каждого из 16 городов своя `sitemap.xml` только из self-canonical страниц (`/`, `/delivery/`, `/faq/`), общий каталог и `/about/` в неё не входят (31.12.2026); проверка `scripts/check_sitemap.py` в CI |
+| JSON-LD: Organization, Product, BreadcrumbList, FAQPage | ✅ | `partials/seo-jsonld.html`; в городской сборке добавляется `Place`; у Organization — `image` (общее превью) и `hasMerchantReturnPolicy` (возврат 7 дней), у Offer — `shippingDetails`, если срок доставки города известен (22.12.2026); на городских страницах каталога URL в `Offer` и `BreadcrumbList` — городские, на общей `/about/` — canonical на основной домен (31.12.2026) |
+| `sitemap.xml` | ✅ | 16 URL основного сайта; у каждого из 16 городов своя `sitemap.xml` из 13 self-canonical страниц (`/`, `/delivery/`, `/faq/`, каталог, коллекции, карточки), `/about/` в неё не входит (31.12.2026); проверка `scripts/check_sitemap.py` в CI |
 | `robots.txt`: Allow, Disallow /404.html, Sitemap | ✅ | при `noindex` — `Disallow: /`; с 22.12.2026 `noindex = false` — Allow + Sitemap |
 | Человекопонятные URL | ✅ | `/catalog/classic/arabica/` |
 | Alt-тексты | ✅ | содержательные, из front matter |

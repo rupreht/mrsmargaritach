@@ -1,13 +1,14 @@
 {{- /* Canonical URL страницы с учётом городской сборки.
-       На городских поддоменах общие с основным сайтом страницы (каталог:
-       корень, коллекции, карточки моделей — и «О бренде») канонизируются на
-       mainBaseURL: контент одинаковый на всех хостах, дубли не индексируются.
-       Городские лендинг, «Доставка» и «Вопросы» остаются self-canonical.
+       У каждого города свой каталог: корень каталога, коллекции и карточки
+       моделей self-canonical на городском поддомене и входят в его sitemap
+       (уникальные title/description и блок доставки города — см. head.html,
+       city-catalog-note.html). Общая только страница «О бренде»: её контент
+       одинаков на всех хостах, поэтому canonical ведёт на mainBaseURL.
        Партиал используют head.html, sitemap.xml и seo-jsonld.html, чтобы
        canonical, sitemap и JSON-LD не противоречили друг другу. */ -}}
 {{- $page := . -}}
 {{- $canonical := $page.Permalink -}}
-{{- $sharedOnCity := or (eq $page.Section "catalog") (hasPrefix $page.RelPermalink "/about/") -}}
+{{- $sharedOnCity := hasPrefix $page.RelPermalink "/about/" -}}
 {{- if and site.Params.cityCode $sharedOnCity (not (in (slice "city" "city-catalog") $page.Type)) -}}
   {{- $canonical = printf "%s%s" site.Params.mainBaseURL (strings.TrimPrefix "/" $page.RelPermalink) -}}
 {{- end -}}
