@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Сроки доставки по городам пересчитаны от Москвы, Санкт-Петербурга и Екатеринбурга**: в `data/cities.yaml` для Москвы, Санкт-Петербурга и Екатеринбурга срок — `1 день`; для остальных — `1 день + 1 день на каждые начатые 1000 км` по прямой до ближайшего из этих трёх городов (Москва/Екатеринбург): Челябинск, Уфа, Пермь, Нижний Новгород, Воронеж, Казань, Самара, Омск, Волгоград, Ростов-на-Дону — `2 дня`; Краснодар, Новосибирск, Красноярск — `3 дня`. Обновлены тексты городских страниц (`city-content/<code>/_index.md`, `delivery/index.md`, `faq/index.md` для всех 16 городов), `seo.description` Москвы и формулировки в `README.md` и `docs/implementation_checklist.md`. В `layouts/partials/seo-jsonld.html` `shippingDetails.deliveryTime.transitTime` теперь понимает и одиночное число («1 день» → `minValue`/`maxValue` = 1), и диапазон («1–2 дня»); раньше `shippingDetails` выводился только при двух числах. Проверено: `bash scripts/build.sh dist` (250 `index.html`, без ошибок и `WARN deprecated`); `python3 scripts/check_sitemap.py dist` — 17 sitemap, 64 URL, 0 ошибок; `python3 scripts/check_og.py dist --strict` (267 страниц, 0 ошибок и предупреждений); `html-validate@11.21.1` (0 ошибок); `shippingDetails` в JSON-LD есть на карточках всех 16 городов с новыми сроками (`moscow`/`spb`/`ekb` — 1, `kazan`/`vlg` — 2, `nsk`/`krd`/`krsk` — 3).
+
 ## [0.2.8] — 2026-12-31
 
 ### Fixed
