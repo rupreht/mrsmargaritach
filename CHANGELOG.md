@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-31
+
 ### Changed
 
 - **У каждого города свой каталог**: на городских поддоменах корень каталога, коллекции и карточки моделей стали self-canonical (раньше `canonical` вёл на `stilgrad.ru`) и вернулись в городскую `sitemap.xml` — теперь в ней 13 URL (`/`, `/delivery/`, `/faq/`, `/catalog/`, обе коллекции и 7 карточек). Чтобы каталоги городов не были копиями, в `layouts/partials/head.html` для них строятся уникальные `title`/`description` с городом и сроком доставки из `data/cities.yaml` (например, «Каталог рубашек 54–74 с доставкой в Екатеринбург»), а в `layouts/_default/list.html` и `layouts/_default/single.html` добавлен блок доставки города — новый партиал `layouts/partials/city-catalog-note.html` (срок, стоимость, примерка при получении, ссылка на `/delivery/`); стили — в `assets/scss/_layout.scss` и `assets/scss/_components.scss`. JSON-LD городских страниц каталога (`Offer.url`, `image`, `BreadcrumbList`) снова ведёт на городской URL. Общей осталась только `/about/`: её `canonical` ведёт на `mainBaseURL`, в городскую sitemap она не входит. Логика `canonical` — в `layouts/partials/canonical.html` (обновлён комментарий и условие: общая только `/about/`). Синхронизированы `README.md`, `AGENTS.md`, `docs/SEO.md`, `docs/implementation_plan.md` (2.2, 2.8, критерий 15) и `docs/implementation_checklist.md`. Проверено: `bash scripts/build.sh dist` (250 `index.html`, без ошибок и `WARN deprecated`); `python3 scripts/check_sitemap.py dist` — 17 sitemap (основная + 16 городов), 224 URL, 0 ошибок; `python3 scripts/check_og.py dist --strict` (267 страниц, 0 ошибок и предупреждений); `html-validate@11.21.1` (0 ошибок); все блоки `ld+json` валидны; `python3 scripts/sync_city_domains.py` — без расхождений.
