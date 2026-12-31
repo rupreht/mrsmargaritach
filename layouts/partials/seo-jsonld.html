@@ -89,18 +89,20 @@
     "url" $canonical
   -}}
   {{- /* Доставка: СДЭК по РФ, стоимость уже включена в цену (0 ₽) — content/delivery.
-         Срок в пути известен только у части городов (data/cities.yaml,
-         delivery_days: «1–2 дня»); если срок не подтверждён («Уточняю при
-         оформлении») или это основной сайт, shippingDetails не выводится —
-         без deliveryTime Google помечает его как неполный. */ -}}
+         Срок в пути — из data/cities.yaml, delivery_days: одно число («2 дня»)
+         или диапазон («3–4 дня»). Для основного сайта shippingDetails не
+         выводится — без deliveryTime Google помечает его как неполный. */ -}}
   {{- with $city -}}
     {{- $days := .delivery_days | default "" -}}
     {{- $nums := findRE `\d+` $days -}}
-    {{- if and (ge (len $nums) 2) (in $days "дн") -}}
+    {{- if and (ge (len $nums) 1) (or (in $days "дн") (in $days "ден")) -}}
+      {{- $min := index $nums 0 | int -}}
+      {{- $max := $min -}}
+      {{- if ge (len $nums) 2 }}{{ $max = index $nums 1 | int }}{{ end -}}
       {{- $transit := dict
         "@type" "QuantitativeValue"
-        "minValue" (index $nums 0 | int)
-        "maxValue" (index $nums 1 | int)
+        "minValue" $min
+        "maxValue" $max
         "unitCode" "DAY"
       -}}
       {{- $shipping := dict
