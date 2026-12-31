@@ -3,6 +3,11 @@
        (docs/SEO.md). */ -}}
 {{- $graph := slice -}}
 {{- $city := partial "city-data.html" . -}}
+{{- /* Страницы города, канонизированные на основной домен (каталог и «О бренде»),
+       в JSON-LD тоже должны ссылаться на canonical, иначе Product/Offer и
+       BreadcrumbList указывают на городской URL и спорят с <link rel="canonical">. */ -}}
+{{- $canonical := partial "canonical.html" . -}}
+{{- $sharedCity := and site.Params.cityCode (ne $canonical .Permalink) -}}
 
 {{- $org := dict
   "@type" "Organization"
@@ -59,10 +64,14 @@
   {{- $crumbs = $crumbs | append . -}}
   {{- $items := slice -}}
   {{- $position := 1 -}}
-  {{- $items = $items | append (dict "@type" "ListItem" "position" 1 "name" "Главная" "item" site.Home.Permalink) -}}
+  {{- $homeURL := site.Home.Permalink -}}
+  {{- if $sharedCity }}{{ $homeURL = site.Params.mainBaseURL }}{{ end -}}
+  {{- $items = $items | append (dict "@type" "ListItem" "position" 1 "name" "Главная" "item" $homeURL) -}}
   {{- range $crumbs -}}
     {{- $position = add $position 1 -}}
-    {{- $items = $items | append (dict "@type" "ListItem" "position" $position "name" .Title "item" .Permalink) -}}
+    {{- $itemURL := .Permalink -}}
+    {{- if $sharedCity }}{{ $itemURL = printf "%s%s" site.Params.mainBaseURL (strings.TrimPrefix "/" .RelPermalink) }}{{ end -}}
+    {{- $items = $items | append (dict "@type" "ListItem" "position" $position "name" .Title "item" $itemURL) -}}
   {{- end -}}
   {{- $graph = $graph | append (dict "@type" "BreadcrumbList" "itemListElement" $items) -}}
 {{- end -}}
@@ -77,7 +86,7 @@
     "price" .Params.price
     "priceCurrency" site.Params.priceCurrency
     "availability" $availability
-    "url" .Permalink
+    "url" $canonical
   -}}
   {{- /* Доставка: СДЭК по РФ, стоимость уже включена в цену (0 ₽) — content/delivery.
          Срок в пути известен только у части городов (data/cities.yaml,
@@ -118,7 +127,8 @@
     {{- with $.Resources.GetMatch . -}}
       {{- $img := partial "cdn-url.html" .RelPermalink -}}
       {{- if not (or (hasPrefix $img "http://") (hasPrefix $img "https://")) -}}
-        {{- $img = (.Permalink | absURL) -}}
+        {{- $u := urls.Parse $canonical -}}
+        {{- $img = printf "%s://%s/%s" $u.Scheme $u.Host (strings.TrimPrefix "/" $img) -}}
       {{- end -}}
       {{- $product = merge $product (dict "image" $img) -}}
     {{- end -}}

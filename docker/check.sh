@@ -169,6 +169,9 @@ if grep -RE 'href="/(offer|privacy)/' "$DIST/cities/" >/dev/null; then
 fi
 echo "Городские сборки и CDN-набор на месте"
 
+step "Sitemap и canonical"
+python3 scripts/check_sitemap.py "$DIST"
+
 step "Open Graph"
 python3 scripts/check_og.py "$DIST"
 

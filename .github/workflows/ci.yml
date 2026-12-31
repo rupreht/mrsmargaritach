@@ -158,6 +158,12 @@ jobs:
           fi
           echo "Городские сборки и CDN-набор на месте"
 
+      - name: Sitemap и canonical
+        # Каждый URL в sitemap должен быть self-canonical: на городах общий
+        # каталог и /about/ канонизированы на stilgrad.ru и в городскую sitemap
+        # не входят (иначе Google видит противоречие sitemap и canonical).
+        run: python3 scripts/check_sitemap.py public
+
       - name: Open Graph
         run: python3 scripts/check_og.py public --strict
 
