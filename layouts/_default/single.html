@@ -43,6 +43,9 @@
         {{- with .Params.price }}{{ lang.FormatNumber 0 . }} ₽{{ else }}Цена по запросу{{ end -}}
       </p>
       {{- with .Description }}<p class="model__lead">{{ . }}</p>{{ end }}
+      {{- if site.Params.cityCode }}
+      {{ partial "city-catalog-note.html" (dict "page" . "class" "model__delivery") }}
+      {{- end }}
 
       <dl class="specs">
         {{- with .Params.status }}
