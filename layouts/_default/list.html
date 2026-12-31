@@ -1,6 +1,12 @@
 {{ define "main" }}
 {{ partial "breadcrumbs.html" . }}
 
+{{- if and site.Params.cityCode (eq .Section "catalog") }}
+<div class="container">
+  {{ partial "city-catalog-note.html" (dict "page" .) }}
+</div>
+{{- end }}
+
 {{- /* ───────────────────────────────────────────────────────────
        CATALOG ROOT: список коллекций + отдельные модели
        Определяем по родительской секции: корень каталога —

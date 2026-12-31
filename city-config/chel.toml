@@ -7,7 +7,6 @@
 baseURL = "https://chel.stilgrad.ru/"
 
 [params]
-  # Город закрыт от индексации, пока в data/cities.yaml ready: false.
-  # После сбора фактов и ready: true — снять (false).
-  noindex = true
+  # Город открыт для индексации: запуск 22.12.2026 (ready: true в data/cities.yaml).
+  noindex = false
   cityCode = "chel"

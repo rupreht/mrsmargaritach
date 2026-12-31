@@ -5,6 +5,7 @@
 - Концепция, аудитория и тексты: [`docs/tz.md`](docs/tz.md)
 - План разработки, требования, юридический блок: [`docs/implementation_plan.md`](docs/implementation_plan.md)
 - Ключевые фразы: [`docs/SEO.md`](docs/SEO.md)
+- Политика безопасности и порядок сообщения об уязвимостях: [`SECURITY.md`](SECURITY.md)
 - Чек-лист выполнения плана: [`docs/implementation_checklist.md`](docs/implementation_checklist.md)
 - История изменений: [`CHANGELOG.md`](CHANGELOG.md)
 
@@ -160,10 +161,11 @@ layouts/
   shortcodes/                  note, quote, figure, cta
 assets/
   scss/                        токены, база, сетка, компоненты, утилиты
-  js/                          main, consent (Метрика после согласия), ecommerce, filters
+  js/                          main, consent (Метрика и GA4 после согласия), ecommerce, filters
   photo/                       фото для страниц вне бандлов: photo/hero.jpg на главной
 archetypes/                    шаблоны новых страниц: default, model, collection, city
-static/favicon.svg
+static/favicon.svg             иконка сайта (SVG)
+static/favicon.ico             иконка сайта для браузеров и краулеров (16/32/48)
 static/og/og-cover.jpg         общее OG-превью 1200×630 (копия hero главной)
 static/.htaccess               Apache-конфиг основного сайта и городов (заголовки, кэш, 404)
 deploy/nginx.conf              конфиг хостинга (nginx)
@@ -176,6 +178,7 @@ docker/check.sh                проверки в контейнере по ш�
 .lighthouserc.cjs              конфиг Lighthouse CI (разделы, карточки, Москва и Екатеринбург)
 .htmlvalidate.json             правила html-validate
 scripts/check_og.py            валидатор OG-разметки в собранном public/
+scripts/check_sitemap.py       проверка, что все URL в sitemap self-canonical
 scripts/build.sh               мультисборка: основной сайт + 16 городских поддоменов + CDN-набор
 scripts/build_cities_json.py   список городов для CDN и переключателя (cities.json)
 scripts/run-city.sh            локальный городской сайт с live-reload (hugo server)
@@ -233,28 +236,30 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 - `city-content/<code>/` — контент городского мини-сайта: лендинг, доставка и примерка, вопросы (каталог и «О бренде» общие, см. ниже).
 - `city-config/<code>.toml` — `baseURL` и `params.cityCode` городской сборки.
 - `scripts/build.sh` — мультисборка: `dist/` (основной сайт), `dist/cities/<code>/` (города с **полным каталогом** — одинаковая структура на всех сайтах) и `dist/cdn/` (медиа `catalog/`, `photo/` и `cities.json`). Медиа генерируется один раз и деплоится только на CDN; задаётся `MEDIA_BASE_URL` (по умолчанию — относительные ссылки для локальной разработки).
-- `scripts/deploy.sh` — раскладывает один релиз по всем виртуальным хостам: основной сайт (`stilgrad.ru`), города (`<code>.stilgrad.ru`) и CDN (`cdn.stilgrad.ru` — медиа + `cities.json`). Из основного и городских хостов изображения исключаются (они на CDN). `<host>/releases/<RELEASE>/`, атомарный симлинк `www -> releases/<RELEASE>`, prune старых релизов и `touch <host>/reload`. ssh вызывается только неинтерактивно (`BatchMode`, `ConnectTimeout`, `ServerAlive*`), поэтому шаг не висит на приглашениях пароля/подтверждения ключа, а предупреждение о пост-квантовом KEX не засоряет лог; `RSYNC_TIMEOUT` (по умолчанию 600 с) обрывает залипшую передачу, `--stats` показывает объём по каждому хосту, ошибки подписаны именем хоста и шагом (доступ по SSH, rsync, переключение `www`).
+- `scripts/deploy.sh` — раскладывает один релиз по всем виртуальным хостам: основной сайт (`stilgrad.ru`), города (`<code>.stilgrad.ru`) и CDN (`cdn.stilgrad.ru` — медиа + `cities.json`). Из основного и городских хостов изображения исключаются (они на CDN), кроме общего OG-превью `/og/og-cover.jpg` — оно нужно на самих хостах для `og:image` и `Organization.image` (rsync `--include` до исключений по расширениям). `<host>/releases/<RELEASE>/` (rsync без `--delete` и с `--checksum` — перезаливка только реально изменённых файлов, повторный деплой того же тега идемпотентен), атомарный симлинк `www -> releases/<RELEASE>`, prune старых релизов и `touch <host>/reload`. ssh вызывается только неинтерактивно (`BatchMode`, `ConnectTimeout`, `ServerAlive*`), поэтому шаг не висит на приглашениях пароля/подтверждения ключа, а предупреждение о пост-квантовом KEX не засоряет лог; `RSYNC_TIMEOUT` (по умолчанию 600 с) обрывает залипшую передачу, `--stats` показывает объём по каждому хосту, ошибки подписаны именем хоста и шагом (доступ по SSH, rsync, переключение `www`).
 - `scripts/build_cities_json.py` — генерирует `cities.json` (список всех городов) для CDN и выпадающего переключателя.
 - `python3 scripts/sync_city_domains.py` — сверка `data/cities.yaml` с таблицей (запускается в CI).
-- nginx (`deploy/nginx.conf`) — `map $host $city_dir` подставляет root, алиасы отдают 301 на канонический хост; отдельный `server` для `cdn.stilgrad.ru` (CORS + вечный кэш медиа).
-- Apache (`static/.htaccess` + `deploy/cdn.htaccess`) — те же правила без nginx: security-заголовки, кэш (immutable для хэшированных ассетов, no-cache для HTML), `ErrorDocument 404`, CORS и кэш медиа на CDN. Редиректы (www→apex, http→https, алиасы городов) и HTTPS настраиваются в панели хостинга.
+- nginx (`deploy/nginx.conf`) — `map $host $city_dir` подставляет root, алиасы отдают 301 на канонический хост; прямые заходы на городские `/offer/` и `/privacy/` — 301 на `stilgrad.ru` (юр. документы живут на основном домене); отдельный `server` для `cdn.stilgrad.ru` (CORS + вечный кэш медиа).
+- Apache (`static/.htaccess` + `deploy/cdn.htaccess`) — те же правила без nginx: security-заголовки, кэш (immutable для хэшированных ассетов, no-cache для HTML), `ErrorDocument 404`, редирект городских `/offer/` и `/privacy/` на `stilgrad.ru` (mod_rewrite, только для городских хостов), CORS и кэш медиа на CDN. Редиректы (www→apex, http→https, алиасы городов) и HTTPS настраиваются в панели хостинга.
 
-### CDN и общий каталог
+### CDN и каталог городов
 
-- Каталог моделей и «О бренде» одинаковые на основном домене и на всех городских поддоменах — пользователь не уходит с хоста своего города. Модельные страницы и `/about/` в городах отдают `canonical` на основной домен (без дублей).
+- Каталог по составу общий (сборка монтирует `content/catalog` на все хосты), но у каждого городского поддомена он свой для поиска: корень каталога, коллекции и карточки моделей self-canonical на городе, входят в городскую `sitemap.xml`, а `title`/`description` и блок доставки города (`partials/city-catalog-note.html`, факты из `data/cities.yaml`) уникальны для города. Пользователь не уходит с хоста своего города. Общая только страница «О бренде» — её `canonical` ведёт на основной домен, и в городскую sitemap она не входит. Согласованность sitemap и canonical проверяет `scripts/check_sitemap.py` в CI.
 - Изображения каталога и hero генерируются один раз и раздаются с `cdn.stilgrad.ru`; все хосты ссылаются на них абсолютными URL (`partials/cdn-url.html`). `og:image` на CDN исключён из проверки `scripts/check_og.py`.
 - Переключатель городов в подвале — выпадающий список **всех 16 городов** (серверный рендер + обновление из `cities.json` на CDN).
 
 
-Правило публикации: `ready` в `data/cities.yaml` управляет только индексацией
-(`ready: false` — страница закрыта от индексации, `noindex`). В выпадающем
-переключателе показываются все 16 городов. Публиковать (`ready: true`) можно после
-сбора фактов: конкретные ПВЗ СДЭК с адресами и режимом, реальные сроки и стоимость
-доставки, отзывы с согласием (`consent: true`). Доставка — только СДЭК.
+Правило публикации: `ready` в `data/cities.yaml` и `noindex` в `city-config/<code>.toml`
+управляют индексацией (`ready: false` / `noindex = true` — страница закрыта). В выпадающем
+переключателе показываются все 16 городов. С 22.12.2026 сайт запущен: `noindex = false`
+в `hugo.toml` и всех `city-config/*.toml`, `ready: true` у всех 16 городов; факты по городам
+(конкретные ПВЗ СДЭК с адресами и режимом, реальные сроки и стоимость доставки, отзывы
+с согласием `consent: true`) ещё дособираются — тексты без выдуманных фактов.
+Доставка — только СДЭК.
 
 
 
-`og:image` выводится на каждой странице и разрешается партиалом `layouts/partials/og-image.html` по порядку: `og_image` во front matter страницы → общий файл `static/og/og-cover.jpg` (1200×630 JPG, параметр `ogImageDefault` в `hugo.toml`) → `images[0].src` карточки модели → `hero.image` главной. Общий файл идёт раньше обложек моделей намеренно: обложки портретные (3:4) и в WebP, а соцсети показывают только горизонтальное JPG/PNG-превью. Адрес файла из `static/` строится на хосте `canonical`, поэтому у карточек в городах `og:image` указывает на основной домен вместе с `og:url`. Глобальный оверрайд — `params.ogImage` (он же `Organization.logo`), `alt` общего превью — `params.ogImageDefaultAlt`.
+`og:image` выводится на каждой странице и разрешается партиалом `layouts/partials/og-image.html` по порядку: `og_image` во front matter страницы → общий файл `static/og/og-cover.jpg` (1200×630 JPG, параметр `ogImageDefault` в `hugo.toml`) → `images[0].src` карточки модели → `hero.image` главной. Общий файл идёт раньше обложек моделей намеренно: обложки портретные (3:4) и в WebP, а соцсети показывают только горизонтальное JPG/PNG-превью. Адрес файла из `static/` строится на хосте `canonical`, поэтому у карточек в городах `og:image` указывает на хост города вместе с `og:url`, а у общей `/about/` — на основной домен. Глобальный оверрайд — `params.ogImage` (он же `Organization.logo`), `alt` общего превью — `params.ogImageDefaultAlt`.
 
 Проверка: `python3 scripts/check_og.py public` — запускается в CI после сборки и падает, если `og:image` нет, URL относительный, файл не найден или размеры не совпадают.
 
@@ -266,8 +271,9 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 | Параметр | Где | Статус |
 | --- | --- | --- |
 | Домен и `baseURL` | `hugo.toml` | ✅ `https://stilgrad.ru/` |
-| `noindex = true` → `false` | `hugo.toml` | ⛔ всё ещё `true` — снять перед публикацией |
+| `noindex = false` | `hugo.toml`, `city-config/*.toml` | ✅ снят 22.12.2026 — основной сайт и все 16 городов открыты для индексации |
 | Номер счётчика Метрики | `hugo.toml` → `params.metrikaId` | ✅ `114730476` |
+| Идентификатор потока Google Analytics 4 | `hugo.toml` → `params.gaId` | 🟡 `G-TQ75J930G5` задан, `gtag.js` грузится только после согласия; отправка данных в GA4 не проверялась |
 | Цели Метрики (6 шт.) | интерфейс Метрики | 🟡 счётчик задан, цели (`click_tg`, `click_vk`, `click_wa`, `click_max`, `model_cta`, `scroll_75`) не заведены |
 | Реквизиты ИП: ОГРНИП, ИНН, телефон, e-mail | `hugo.toml` → `params` | ✅ ОГРНИП `317665800159760`, ИНН `665812055864`, телефон и e-mail `stilgrad@gmail.com` заполнены и выводятся в футере, оферте и политике |
 | Адрес ИП | `content/privacy`, `/offer`, `/delivery` | 🟡 указан только в политике ПД (`Екатеринбург, ул. Академика Сахарова, 29/4`) — подтвердить и продублировать в оферте, доставке и футере |
@@ -275,9 +281,9 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 | Обмеры 54–74 | `data/sizes.yaml` | ✅ заполнены все размеры 54–74 (11 строк, полуобхват); строки 72 и 74 — расчётные |
 | Фото съёмки | `content/**/` | 🟡 59 фото у 7 моделей (cover + галереи) и hero; финал съёмки (M3) подтвердить |
 | OG-превью 1200×630 | `static/og/og-cover.jpg` | ✅ есть (копия `assets/photo/hero.jpg`, 1200×630 JPEG); `check_og.py --strict` — 0 предупреждений |
-| Юридические тексты | `content/offer`, `content/privacy`, `content/delivery` | 🟡 политика — редакция от 24.11.2026, оферта — утверждённая редакция от 02.12.2026, доставка согласована с офертой; проверки юриста и уведомления РКН не было |
+| Юридические тексты | `content/offer`, `content/privacy`, `content/delivery` | 🟡 политика — редакция от 23.12.2026 (добавлены Google Analytics, в том числе обработка вне РФ), оферта — утверждённая редакция от 02.12.2026, доставка согласована с офертой; проверки юриста и уведомления РКН не было |
 | Отзывы с согласием | `data/reviews.yaml` | ⛔ реальных отзывов нет — блок «Отзывы» на главной не выводится |
-| Городские факты: ПВЗ, сроки, отзывы | `data/cities.yaml` | ⛔ все 16 городов `ready: false`, `pickup_points` пусты |
+| Городские факты: ПВЗ, сроки, отзывы | `data/cities.yaml` | 🟡 города открыты (`ready: true` с 22.12.2026), `pickup_points` пусты; сроки доставки заданы расчётно (1 день для Москвы, Санкт-Петербурга и Екатеринбурга + 1 день на каждые 700 км до ближайшего из них) — сверить с СДЭК |
 | DNS поддоменов и wildcard TLS | панель NetAngels | ⛔ вне кода: wildcard `*.stilgrad.ru` — 16 канонических хостов, 24 алиаса и CDN-хост `cdn.stilgrad.ru` |
 | Подтверждение прав в Вебмастере | `static/` или DNS | ⛔ файла подтверждения Яндекса нет; подтверждение — DNS-записью или HTML-файлом в `static/` |
 
@@ -291,6 +297,7 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 2. Разделы — `Added`, `Changed`, `Fixed`, `Removed`, `Docs`, `Security`.
 3. При релизе `[Unreleased]` превращается в версию с датой, ссылки на теги — внизу файла.
 4. Запись пишется для владелицы и разработчика: что изменилось и что делать.
+5. Релиз — тег версии (например, `0.1.2`) и GitHub Release: публикация Release запускает `deploy.yml`, при этом коммит тега должен иметь успешный прогон `ci` на `main`.
 
 ## Примечания
 
@@ -300,8 +307,8 @@ data/cities.yaml               факты по городам: ПВЗ, срок�
 - CI (`ci.yml`) собирает сайт на каждый push и PR (`scripts/build.sh`: основной сайт + 16 городов + CDN-набор), проверяет YAML и front matter, обязательные поля моделей, городские данные и сборки (`data/cities.yaml`, `scripts/sync_city_domains.py`, `cities.json`, наличие городов и CDN-набора), OG-разметку (`scripts/check_og.py --strict`) и валидность HTML (`html-validate@11.21.1`, блокирующий шаг). Lighthouse CI запускается там же, но пороги у него `warn` — сборку не блокирует. Проверки ссылок в `ci.yml` нет: lychee ходит по уже развёрнутым доменам, для push/PR это ложные падения — см. `links.yml`.
 - `html-validate` запускается через `npx` и требует Node ≥ 22.22 (в CI нужная версия ставится шагом `actions/setup-node`). Сам сайт по-прежнему собирается Hugo без Node; локальный прогон — `task test:validate`.
 - Lighthouse CI (`.lighthouserc.cjs`) собирает список URL из готового `public/`: главная, корень каталога, по одной карточке из каждой коллекции (`/catalog/<collection>/<model>/`) и городские лендинги Москвы и Екатеринбурга (`/cities/moscow/`, `/cities/ekb/`, константа `CITY_URL_CODES`). Модели можно добавлять, удалять и переименовывать без правки конфига. Полный обход всех страниц сборки — `LHCI_ALL_PAGES=1 npx --yes @lhci/cli@0.16.x autorun` (в разы дольше). Аудиты `is-on-https` и `redirects-http` пропущены (`collect.settings.skipAudits`) и отключены в `assert` (`"off"`): в CI сайт отдаётся по `http://localhost`, проверки HTTPS к нему неприменимы. Локально: `hugo --minify --gc && npx --yes @lhci/cli@0.16.x autorun` (нужен установленный Chrome).
-- Деплой — отдельный workflow `deploy.yml`: запускается по `workflow_run` после успешного прогона `ci` на `main` (и вручную через `workflow_dispatch`). Нужны секреты `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS` и переменные `SITE_BASE_URL`, `CDN_BASE_URL`, `CDN_HOST`. На хостинге каждый виртуальный хост — отдельный каталог в домашней директории SSH-пользователя (`stilgrad.ru/`, `moscow.stilgrad.ru/`, …): `scripts/deploy.sh` кладёт релиз в `<host>/releases/<RELEASE>`, атомарно переключает `<host>/www` и делает `touch <host>/reload`. Шаг деплоя неинтерактивный: ssh без запросов пароля и подтверждений, с таймаутами — при неверном ключе или `known_hosts` он падает сразу с сообщением «Нет доступа по SSH к …», а не висит в логе. Хранятся 5 последних релизов; откат — вручную переключить `www` на предыдущий релиз: `ssh … "ln -sfn releases/<старый-ts> <host>/www"`.
-- Dev-стенд — workflow `dev.yml`: каждый коммит в ветку открытого PR (события `opened`, `synchronize`, `reopened`, `ready_for_review`) и ручной запуск выкатывают ветку на `https://dev.stilgrad.ru`. Это отдельный виртуальный хост того же хостинга — каталог `~/dev.stilgrad.ru` с той же схемой релизов (`releases/<RELEASE>` + симлинк `www`, см. `scripts/deploy.sh`), поэтому нужны ровно те же секреты (`SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS`); переменные `DEV_HOST` и `DEV_SITE_BASE_URL` переопределяют хост и `baseURL` (по умолчанию `dev.stilgrad.ru` и `https://dev.stilgrad.ru/`). Собирается только основной сайт (`hugo --minify --baseURL … --destination dist`): медиа генерируется прямо в сборке и раздаётся с dev-хоста, поэтому превью не зависит от прод-CDN и показывает новые фото; города не собираются — их поддомены живут только на проде. `HUGO_PARAMS_NOINDEX=true` форсирует `noindex` независимо от `hugo.toml`, так что стенд закрыт от индексации даже после снятия `noindex` перед запуском; `HUGO_PARAMS_METRIKAID` в сборке пустой — визиты превью не попадают в статистику Метрики прода. Деплой — режим `SINGLE_HOST=dev.stilgrad.ru scripts/deploy.sh <RELEASE> dist`: весь `dist` раскладывается в один хост, совпадение `SINGLE_HOST` с `APEX_HOST`/`CDN_HOST` прерывает запуск. Стенд один на все ветки (последний выкаченный коммит; `concurrency: deploy-dev` с `cancel-in-progress`), какая ветка живёт сейчас — видно на `/dev-stand.json`; хранятся 2 последних релиза.
+- Деплой — отдельный workflow `deploy.yml`: запускается публикацией GitHub Release (`release: published`) и вручную через `workflow_dispatch` с тегом (поле `tag` или выбранный тег в «Use workflow from»; запуск по ветке отклоняется). Workflow выкачивает коммит тега и до сборки проверяет, что для него есть успешный прогон `ci` на `main` (через GitHub API, нужно право `actions: read`) — иначе деплой падает с описанием прогонов. Каталог релиза на хостинге — `<RELEASE>` = тег релиза (например, `0.1.2`), без UTC-времени; повторный деплой того же тега идемпотентен: `rsync` идёт без `--delete` и с `--checksum` — перезаливаются и перезаписываются только реально изменённые файлы, а пересборка без правок не трогает файлы на хостинге (активный релиз меняется в момент заливки). Dev-стенд не изменился — там `RELEASE` остаётся `<UTC-время>` (`YYYYMMDDHHMMSS`). Нужны секреты `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS` и переменные `SITE_BASE_URL`, `CDN_BASE_URL`, `CDN_HOST`. На хостинге каждый виртуальный хост — отдельный каталог в домашней директории SSH-пользователя (`stilgrad.ru/`, `moscow.stilgrad.ru/`, …): `scripts/deploy.sh` кладёт релиз в `<host>/releases/<RELEASE>`, атомарно переключает `<host>/www` и делает `touch <host>/reload`. Шаг деплоя неинтерактивный: ssh без запросов пароля и подтверждений, с таймаутами — при неверном ключе или `known_hosts` он падает сразу с сообщением «Нет доступа по SSH к …», а не висит в логе. Хранятся 5 последних релизов; откат — вручную переключить `www` на предыдущий релиз: `ssh … "ln -sfn releases/<старый-RELEASE> <host>/www"`.
+- Dev-стенд — workflow `dev.yml`: каждый коммит в ветку открытого PR (события `opened`, `synchronize`, `reopened`, `ready_for_review`) и ручной запуск выкатывают ветку на `https://dev.stilgrad.ru`. Если в PR изменены только скрытые пути (файлы и каталоги, чьё имя начинается с точки: `.github/`, `.clinerules/`, `.gitignore` и т. п.) или документация (корневые `*.md` — `README.md`, `AGENTS.md`, `CHANGELOG.md`, `alias.stilgrad.md` и т. п., `docs/**`, `openspec/**`), прогон пропускается: фильтр `paths` состоит из `**` и negation-шаблонов `!.*`, `!.*/**`, `!**/.*`, `!**/.*/**`, `!*.md`, `!docs/**`, `!openspec/**`, затем положительный `static/.htaccess`; контент сайта (`content/`, `city-content/`), шаблоны, ассеты, данные и `static/.htaccess` из фильтра не исключаются; ручной `workflow_dispatch` фильтр не ограничивает. Это отдельный виртуальный хост того же хостинга — каталог `~/dev.stilgrad.ru` с той же схемой релизов (`releases/<RELEASE>` + симлинк `www`, см. `scripts/deploy.sh`), поэтому нужны ровно те же секреты (`SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS`); переменные `DEV_HOST` и `DEV_SITE_BASE_URL` переопределяют хост и `baseURL` (по умолчанию `dev.stilgrad.ru` и `https://dev.stilgrad.ru/`). Собирается только основной сайт (`hugo --minify --baseURL … --destination dist`): медиа генерируется прямо в сборке и раздаётся с dev-хоста, поэтому превью не зависит от прод-CDN и показывает новые фото; города не собираются — их поддомены живут только на проде. `HUGO_PARAMS_NOINDEX=true` форсирует `noindex` независимо от `hugo.toml`, так что стенд закрыт от индексации даже после снятия `noindex` перед запуском; `HUGO_PARAMS_METRIKAID` и `HUGO_PARAMS_GAID` в сборке пустые — визиты превью не попадают в статистику Метрики и GA4 прода. Деплой — режим `SINGLE_HOST=dev.stilgrad.ru scripts/deploy.sh <RELEASE> dist`: весь `dist` раскладывается в один хост, совпадение `SINGLE_HOST` с `APEX_HOST`/`CDN_HOST` прерывает запуск. Стенд один на все ветки (последний выкаченный коммит; `concurrency: deploy-dev` с `cancel-in-progress`), какая ветка живёт сейчас — видно на `/dev-stand.json`; хранятся 2 последних релиза.
 - `links.yml` — ручная проверка ссылок (`lychee` + issue-репорт): Actions → Links → Run workflow, плюс ночной прогон по расписанию. Собирает сайт тем же шагом `dart sass` и проверяет внешние адреса и городские поддомены, которые отвечают только после деплоя; в блокирующий `ci.yml` не входит.
 
 

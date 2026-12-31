@@ -1,6 +1,5 @@
 name: dev
 
-# Dev-стенд: текущая ветка выкатывается на https://dev.stilgrad.ru.
 # Триггеры — события PR (открытие, новый коммит в ветку PR, повторное открытие,
 # снятие draft) и ручной запуск. Отдельного гейта по ci нет: цель стенда —
 # посмотреть изменения до мержа, а собственная сборка падает, если ветка не
@@ -8,6 +7,27 @@ name: dev
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    # Служебные и скрытые пути (`.github/`, `.clinerules/`, `.gitignore` и т. п.)
+    # и документация (корневые `*.md`, `docs/**`, `openspec/**`) сами по себе
+    # стенд не пересобирают: положительный `**` берёт все файлы,
+    # negation-шаблоны ниже выкидывают из диффа сегменты, начинающиеся с точки,
+    # и документацию. Контент сайта (`content/`, `city-content/`), шаблоны,
+    # ассеты и данные остаются в фильтре — их правки стенд показывает.
+    # `static/.htaccess` — часть сборки сайта (Apache-конфиг), поэтому его
+    # возвращаем положительным шаблоном после исключения скрытых путей.
+    # Запуск пропускается, только если ВСЕ изменённые файлы PR попали
+    # под исключения.
+    # Ручной `workflow_dispatch` фильтр по путям не ограничивает.
+    paths:
+      - "**"
+      - "!.*"
+      - "!.*/**"
+      - "!**/.*"
+      - "!**/.*/**"
+      - "!*.md"
+      - "!docs/**"
+      - "!openspec/**"
+      - "static/.htaccess"
   workflow_dispatch:
 
 permissions:
@@ -21,10 +41,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # dev.stilgrad.ru — отдельный виртуальный хост того же хостинга, что и прод:
-  # каталог ~/dev.stilgrad.ru в домашней директории SSH-пользователя.
-  DEV_HOST: ${{ vars.DEV_HOST || 'dev.stilgrad.ru' }}
-  DEV_BASE_URL: ${{ vars.DEV_SITE_BASE_URL || 'https://dev.stilgrad.ru/' }}
+  DEV_HOST: ${{ vars.DEV_HOST }}
+  DEV_BASE_URL: ${{ vars.DEV_SITE_BASE_URL }}
   DEV_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
   DEV_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   DEV_PR: ${{ github.event.pull_request.number }}
@@ -60,11 +78,13 @@ jobs:
         # нужен — медиа генерируется прямо в dist/ и раздаётся с dev-хоста, чтобы
         # превью показывало и новые фото. HUGO_PARAMS_NOINDEX — env-оверрайд
         # hugo.toml: стенд закрыт от индексации, даже если noindex снимут.
-        # HUGO_PARAMS_METRIKAID — пустой id: loadMetrika() выходит сразу, поэтому
-        # визиты превью не попадают в статистику Метрики прода.
+        # HUGO_PARAMS_METRIKAID и HUGO_PARAMS_GAID — пустые id: loadMetrika() и
+        # loadGoogleAnalytics() выходят сразу, поэтому визиты превью не попадают в
+        # статистику Метрики и GA4 прода.
         env:
           HUGO_PARAMS_NOINDEX: "true"
           HUGO_PARAMS_METRIKAID: ""
+          HUGO_PARAMS_GAID: ""
         run: |
           hugo --minify --gc --environment production \
             --baseURL "$DEV_BASE_URL" --destination dist

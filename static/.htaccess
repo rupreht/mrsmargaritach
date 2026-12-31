@@ -7,6 +7,15 @@
 DirectoryIndex index.html
 AddDefaultCharset utf-8
 
+# Юридические документы (оферта, политика ПД) живут на основном домене
+# (docs/SEO.md): прямые заходы на городской поддомен — 301 на stilgrad.ru.
+# Условие по хосту: на основном сайте и dev-стенде эти страницы есть локально.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^(moscow|spb|nsk|ekb|kazan|krsk|nn|chel|ufa|krd|samara|rostov|omsk|voronezh|perm|vlg)\.stilgrad\.ru$ [NC]
+  RewriteRule ^(offer|privacy)/?$ https://stilgrad.ru/$1/ [R=301,L]
+</IfModule>
+
 # Сжатие (обычно уже включено на хостинге).
 <IfModule mod_deflate.c>
   <IfModule mod_filter.c>
@@ -29,7 +38,7 @@ AddDefaultCharset utf-8
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https://cdn.stilgrad.ru; style-src 'self' 'unsafe-inline' https://cdn.stilgrad.ru; script-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru; connect-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru; frame-src https://mc.yandex.ru; base-uri 'self'; form-action 'none'"
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https://cdn.stilgrad.ru https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://cdn.stilgrad.ru; script-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru https://*.googletagmanager.com; connect-src 'self' https://cdn.stilgrad.ru https://mc.yandex.ru https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://mc.yandex.ru; base-uri 'self'; form-action 'none'"
   # HSTS отдаётся по HTTPS; по HTTP браузеры его игнорируют.
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>

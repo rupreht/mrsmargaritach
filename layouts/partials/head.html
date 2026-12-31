@@ -5,14 +5,25 @@ site.Params.brand) -}}
 {{- $description := .Description | default site.Params.description -}}
 {{- with .Params.seo }}{{ with .description }}{{ $description = . }}{{ end }}{{ end -}}
 {{- $description = $description | replaceRE "[\r\n]+" " " | strings.TrimSpace | safeHTML -}}
-{{- /* Каноникал: карточки моделей и страница «О бренде» на городских поддоменах
-       указывают на основной домен — контент одинаковый на всех сайтах, дубли не
-       индексируются. Городские лендинги/доставка/вопросы остаются self-canonical. */ -}}
-{{- $sharedOnCity := or (eq .Section "catalog") (hasPrefix .RelPermalink "/about/") -}}
-{{- $canonical := .Permalink -}}
-{{- if and site.Params.cityCode $sharedOnCity .IsPage (not (in (slice "city" "city-catalog") .Type)) -}}
-  {{- $canonical = printf "%s%s" site.Params.mainBaseURL (strings.TrimPrefix "/" .RelPermalink) -}}
+{{- /* Каталог у каждого города свой: уникальные title/description с городом и
+       сроком доставки (факты — data/cities.yaml), плюс блок доставки в
+       шаблоне. «О бренде» остаётся общим и канонизируется на основной домен. */ -}}
+{{- $city := partial "city-data.html" . -}}
+{{- if and $city (eq .Section "catalog") -}}
+  {{- if .IsPage -}}
+    {{- $title = printf "%s с доставкой %s" .Title $city.name_to -}}
+    {{- $description = printf "%s Доставка %s: %s." $description $city.name_to $city.delivery_days | safeHTML -}}
+  {{- else if eq .RelPermalink "/catalog/" -}}
+    {{- $title = printf "Каталог рубашек 54–74 с доставкой %s" $city.name_to -}}
+    {{- $description = printf "%s Доставка %s: %s." (.Description | plainify | strings.TrimSpace) $city.name_to $city.delivery_days | safeHTML -}}
+  {{- else -}}
+    {{- $title = printf "%s с доставкой %s" .Title $city.name_to -}}
+    {{- $description = printf "%s Доставка %s: %s." $description $city.name_to $city.delivery_days | safeHTML -}}
+  {{- end -}}
 {{- end -}}
+{{- /* Каноникал: у города свой каталог (self-canonical), общая только
+       страница «О бренде» — см. partials/canonical.html. */ -}}
+{{- $canonical := partial "canonical.html" . -}}
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -60,6 +71,7 @@ site.Params.brand) -}}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
   {{- end }}
   <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+  <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="32x32">
 
   {{- /* Preload LCP-изображения: hero главной / cover модели (п. 2.7). */ -}}
   {{- with partial "lcp-image.html" . }}
