@@ -1,0 +1,9 @@
+{{- /* Блок доставки города на страницах каталога городского поддомена.
+       Текст берётся только из фактов data/cities.yaml (сроки, стоимость,
+       примерка) — делает страницы каталога каждого города уникальными,
+       без выдуманных деталей. Контекст: dict "page" . "class" "...". */ -}}
+{{- $page := .page -}}
+{{- $class := .class | default "section__note city-catalog-note" -}}
+{{- with partial "city-data.html" $page -}}
+<p class="{{ $class }}">Доставка {{ .name_to }}: {{ .delivery_days }}. Стоимость — {{ .delivery_cost }}. {{ .fitting_note }} <a href="{{ "/delivery/" | relURL }}">Подробнее о доставке и примерке</a></p>
+{{- end -}}
